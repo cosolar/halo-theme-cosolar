@@ -18,7 +18,7 @@
 
 </div>
 
-![主题预览](https://oss.towao.com/proxy/plain/logo/2026/20261129200759238915071.png)
+![主题预览](docs/img/theme.png)
 
 ---
 
