@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-<img src="./public/assets/images/logo-cosolar.png" width="240" height="135" alt="halo-theme-cosolar Logo" />
+<img src="./public/assets/images/logo-cosolar.png" width="240" height="116" alt="halo-theme-cosolar Logo" />
 
 # halo-theme-cosolar
 
