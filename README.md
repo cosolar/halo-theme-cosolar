@@ -18,7 +18,7 @@
 
 </div>
 
-![主题预览](docs/img/theme.png)
+![主题预览](docs/img/theme.webp)
 
 ---
 
