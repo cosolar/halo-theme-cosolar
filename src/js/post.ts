@@ -483,6 +483,11 @@ function initImageViewer(): void {
     '<div class="image-viewer-tip">滚轮缩放 · 拖动平移 · 双击复位 · 点击关闭</div>';
   const img = document.createElement("img");
   viewer.appendChild(img);
+  /* mermaid 等内联 SVG 的承载容器（与 img 共用缩放 / 拖动逻辑） */
+  const svgHost = document.createElement("div");
+  svgHost.className = "pv-iv-svg";
+  svgHost.hidden = true;
+  viewer.appendChild(svgHost);
   document.body.appendChild(viewer);
 
   let scale = 1;
@@ -495,12 +500,67 @@ function initImageViewer(): void {
   let startTY = 0;
   let moved = false;
 
+  /* 当前灯箱中的 SVG：按目标像素尺寸矢量重绘。
+     若只对容器做 scale 变换，浏览器会把矢量内容按初始分辨率栅格化后拉伸，放大会糊 */
+  let svgEl: SVGSVGElement | null = null;
+  let svgBaseW = 0;
+  let svgBaseH = 0;
+
   function applyTransform(): void {
+    if (!svgHost.hidden && svgEl) {
+      svgEl.style.width = Math.round(svgBaseW * scale) + "px";
+      svgEl.style.height = Math.round(svgBaseH * scale) + "px";
+      svgHost.style.transform = `translate(${x}px, ${y}px)`;
+      return;
+    }
     img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   }
 
-  function open(src: string): void {
+  function openImage(src: string): void {
+    svgEl = null;
+    svgHost.hidden = true;
+    svgHost.innerHTML = "";
+    img.hidden = false;
+    img.style.transform = "";
     img.src = src;
+    scale = 1;
+    x = 0;
+    y = 0;
+    applyTransform();
+    viewer.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  /* mermaid 等内联 SVG：克隆后放入灯箱，保留原始图形与配色。
+     克隆体移除宽高后若只靠 CSS width:auto，在 flex 容器中会塌陷成 0 尺寸，
+     这里按 viewBox 比例算出明确像素尺寸，保证图形完整可见 */
+  function openSvg(source: SVGSVGElement): void {
+    const clone = source.cloneNode(true) as SVGSVGElement;
+    clone.removeAttribute("width");
+    clone.removeAttribute("height");
+    clone.removeAttribute("style");
+    clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const vb = (clone.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+    const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 1600;
+    const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 900;
+    const ratio = vw / vh;
+    let w = Math.min(window.innerWidth * 0.9, 1800);
+    let h = w / ratio;
+    const maxH = window.innerHeight * 0.86;
+    if (h > maxH) {
+      h = maxH;
+      w = h * ratio;
+    }
+    clone.style.width = Math.round(w) + "px";
+    clone.style.height = Math.round(h) + "px";
+    svgEl = clone;
+    svgBaseW = w;
+    svgBaseH = h;
+    img.hidden = true;
+    img.removeAttribute("src");
+    img.style.transform = "";
+    svgHost.innerHTML = "";
+    svgHost.appendChild(clone);
+    svgHost.hidden = false;
     scale = 1;
     x = 0;
     y = 0;
@@ -513,18 +573,34 @@ function initImageViewer(): void {
     document.body.style.overflow = "";
   }
 
-  // 点击正文图片
+  // 点击正文图片 / mermaid 图放大
   prose.addEventListener("click", function (e) {
     const target = e.target as HTMLElement;
+    /* mermaid 渲染结果：容器可能为 figure[data-type="mermaid"] 或 class 含 mermaid 的节点 */
+    const mermaidHost = target.closest(
+      'figure[data-type="mermaid"], .cherry-mermaid, .mermaid, [class*="mermaid"]',
+    );
+    if (mermaidHost) {
+      if (target.closest('.cherry-mermaid-source-toolbar-panel[data-mode="source"]')) return;
+      const svg =
+        (target.closest("svg") as SVGSVGElement | null) ||
+        (mermaidHost.querySelector("svg") as SVGSVGElement | null);
+      if (svg) {
+        e.preventDefault();
+        openSvg(svg);
+        return;
+      }
+    }
     if (target.tagName === "IMG") {
       e.preventDefault();
-      open((target as HTMLImageElement).src);
+      openImage((target as HTMLImageElement).src);
     }
   });
 
-  // 点击背景/空白关闭；点击图片本身不关闭（拖动过也不关闭）
+  // 点击背景/空白关闭；只有点中图片或 SVG 图形本身才不关闭（拖动过也不关闭）
   viewer.addEventListener("click", function (e: MouseEvent) {
-    if (e.target === img) return;
+    /* .pv-iv-svg 是接近满屏的居中容器，其空白区域也应视为背景 */
+    if (e.target === img || (e.target as HTMLElement).closest(".pv-iv-svg svg")) return;
     if (moved) {
       moved = false;
       return;

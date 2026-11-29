@@ -6,11 +6,11 @@
 
 MiniDocs 内置了一组前台主题模板路由（由 `KnowledgeBaseRouter` 以 `@Component` + `@Bean RouterFunction` 注册，Halo 自动收集），主题可选择性用同名模板覆盖；未提供时使用插件内置默认模板 `docs.html` / `doc.html` / `doc_share.html`：
 
-| 路由                       | 渲染模板         | 说明                                                                                |
-| -------------------------- | ---------------- | ----------------------------------------------------------------------------------- |
-| `/docs`                    | `docs.html`      | 文档列表页（模板通过 `minidocsFinder` 自取当前用户可见的知识库与文档）              |
-| `/docs/view/{kbSlug}`      | `doc.html`       | 知识库阅读页；`kbSlug` 支持知识库 `metadata.name` 或 `spec.slug`                    |
-| `/docs/share/{shareToken}` | `doc_share.html` | 知识库外链分享页（左侧文档树、中间阅读区、右侧大纲）；可选 `?docSlug=` 直接定位文档 |
+| 路由                       | 渲染模板         | 说明                                                                           |
+| -------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| `/docs`                    | `docs.html`      | 文档列表页（模板通过 `minidocsFinder` 自取当前用户可见的知识库与文档）         |
+| `/docs/view/{kbSlug}`      | `doc.html`       | 知识库阅读页；`kbSlug` 支持知识库 `metadata.name` 或 `spec.slug`               |
+| `/docs/share/{shareToken}` | `doc_share.html` | 知识库外链分享页（左侧文档树、中间阅读区、右侧大纲）；可选 `?ds=` 直接定位文档 |
 
 > **阅读页 / 列表页**走常规授权大门：服务端仅在路由入口做访问授权（按当前登录态校验公开 / 私有库与匿名开关），不向模板塞业务数据；知识库 / 文档树 / 文档数据由模板通过 `minidocsFinder` 自行查询（Finder 内部再做资源级可见性二次校验）。当前访问者不可访问的知识库返回 `404`。
 >
@@ -104,7 +104,7 @@ MiniDocs 内置了一组前台主题模板路由（由 `KnowledgeBaseRouter` 以
 <ul>
   <li th:each="doc : ${minidocsFinder.listDocs(kbSlug, 1, 20).items}">
     <a
-      th:href="'/docs/view/' + ${kbSlug} + '?docSlug=' + ${doc.spec.slug}"
+      th:href="'/docs/view/' + ${kbSlug} + '?ds=' + ${doc.spec.slug}"
       th:text="${doc.spec.title}"
     ></a>
     <small th:text="${doc.spec.summary}"></small>
@@ -155,14 +155,11 @@ MiniDocs 内置了一组前台主题模板路由（由 `KnowledgeBaseRouter` 以
 <nav>
   <ul>
     <li th:each="node : ${minidocsFinder.getDocTree(kbSlug)}">
-      <a
-        th:href="'/docs/view/' + ${kbSlug} + '?docSlug=' + ${node.slug}"
-        th:text="${node.title}"
-      ></a>
+      <a th:href="'/docs/view/' + ${kbSlug} + '?ds=' + ${node.slug}" th:text="${node.title}"></a>
       <ul th:if="${node.children != null and !node.children.isEmpty()}">
         <li th:each="child : ${node.children}">
           <a
-            th:href="'/docs/view/' + ${kbSlug} + '?docSlug=' + ${child.slug}"
+            th:href="'/docs/view/' + ${kbSlug} + '?ds=' + ${child.slug}"
             th:text="${child.title}"
           ></a>
         </li>
@@ -176,7 +173,7 @@ MiniDocs 内置了一组前台主题模板路由（由 `KnowledgeBaseRouter` 以
 
 #### minidocsFinder.getDocBySlug(docSlug)
 
-按文档 `slug` 查询已发布文档（所属知识库须对当前访问者可见）。适合「`/docs/view/{kbSlug}?docSlug={docSlug}`」这类可读 URL 的详情页。
+按文档 `slug` 查询已发布文档（所属知识库须对当前访问者可见）。适合「`/docs/view/{kbSlug}?ds={docSlug}`」这类可读 URL 的详情页。
 
 **参数**：
 
@@ -195,7 +192,7 @@ MiniDocs 内置了一组前台主题模板路由（由 `KnowledgeBaseRouter` 以
 </article>
 ```
 
-> `docSlug` 变量由你的主题通过「页面 slug 约定」或「主题设置」传入模板（与内置路由 `/docs/view/{kbSlug}?docSlug=` 中的 `docSlug` 一致）。文档 `spec.raw` 为**原始 Markdown 文本**，需主题自行渲染（参考下方「Markdown 渲染」）。若希望直接输出已渲染 HTML，可直接使用文档的 `spec.content` 字段（编辑时由前端 Markdown 编辑器生成的 HTML）。
+> `docSlug` 变量由你的主题通过「页面 slug 约定」或「主题设置」传入模板（与内置路由 `/docs/view/{kbSlug}?ds=` 中的 `docSlug` 一致）。文档 `spec.raw` 为**原始 Markdown 文本**，需主题自行渲染（参考下方「Markdown 渲染」）。编辑器只保存 Markdown 原文，不再生成 HTML 字段；内置阅读页同样是在浏览器端实时渲染 `spec.raw`。
 
 > 取单篇文档有两个**同名重载**：
 >
@@ -262,7 +259,6 @@ public class MarkdownRender {
     "displayName": "产品手册",
     "description": "公司内部产品文档",
     "publicVisible": true,
-    "docMode": "hierarchy",
     "members": ["alice", "bob"],
     "tags": ["产品", "对外"],
     "priority": 0,
@@ -293,7 +289,6 @@ public class MarkdownRender {
 `spec` 补充说明：
 
 - `logo` / `cover`：知识库图标与封面图片地址。
-- `docMode`：文档组织模式。`catalog` = 目录模式（父文档仅作为目录展示，阅读页左侧树中父节点显示目录标识；点击目录仅展开 / 折叠，点击子文档才打开阅读，首次打开知识库默认展开第一个目录并打开其下第一个文档）；`hierarchy`（默认）= 父子文档模式（父文档本身也是可阅读文档）。
 - `accessCount` / `likeCount` / `likedUsers`：访问量、点赞数与已点赞用户名列表（系统维护）。
 - `shareEnabled` / `shareToken` / `sharePassword` / `shareExpiresAt`：外链分享设置。开启分享后外链为 `/docs/share/{shareToken}`；`sharePassword` 为空表示无密码访问，`shareExpiresAt` 为空表示永久有效。**注意：主题模板中请勿直接输出 `sharePassword`**；对外渲染分享入口时使用 `/docs/share/{shareToken}` 链接即可。
 
@@ -315,7 +310,6 @@ public class MarkdownRender {
     "creationTime": "2026-08-10T08:00:00Z",
     "updateTime": "2026-08-22T10:00:00Z",
     "raw": "# 快速开始\n...Markdown 原文...",
-    "content": "<h1>快速开始</h1>...前端编辑器生成的 HTML...",
     "parentName": null,
     "priority": 0,
     "tags": ["入门"],
@@ -325,7 +319,7 @@ public class MarkdownRender {
 }
 ```
 
-> `raw` 为原始 Markdown（供主题自行渲染或编辑器使用），`content` 为渲染后的 HTML（编辑时由前端 Markdown 编辑器生成并保存，主题可直接 `th:utext` 输出）。`phase` 取值：`draft`、`published`。
+> `raw` 为原始 Markdown（供主题自行渲染或编辑器使用）；编辑器只保存 Markdown 原文，不再生成 HTML 内容字段，内置阅读页也是在浏览器端实时渲染 `raw`。`phase` 取值：`draft`、`published`。
 
 ### DocTreeNode
 

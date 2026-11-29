@@ -94,6 +94,11 @@
   margin-top: var(--content-gap);
 }
 
+/* Hero 关闭时，首个内容块是 .feed-layout，不再叠加一层顶部间距 */
+.content-area > .feed-layout:first-child {
+  margin-top: 0;
+}
+
 /* Sidebar (Left & Right) */
 .feed-sidebar--left {
   position: sticky;

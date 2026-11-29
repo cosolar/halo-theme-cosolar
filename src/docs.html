@@ -363,7 +363,11 @@
                       </svg>
                     </span>
                     <div class="md-body">
-                      <h3 class="md-title" th:text="${kb.spec?.displayName}"></h3>
+                      <h3
+                        class="md-title"
+                        th:title="${kb.spec?.displayName ?: ''}"
+                        th:text="${kb.spec?.displayName}"
+                      ></h3>
                       <p
                         class="md-desc"
                         th:text="${kb.spec?.description != null and !kb.spec.description.isEmpty() ? kb.spec.description : '暂无简介'}"

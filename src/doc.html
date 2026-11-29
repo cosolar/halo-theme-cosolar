@@ -20,11 +20,9 @@
       docMode = ${knowledgeBase != null and knowledgeBase.spec != null and knowledgeBase.spec.docMode != null and !#strings.isEmpty(knowledgeBase.spec.docMode) ? knowledgeBase.spec.docMode : 'hierarchy'},
       defaultDocSlug = ${treeList != null and !treeList.isEmpty() ? treeList[0].slug : null},
       docSlug = ${docSlug != null ? docSlug : defaultDocSlug},
-      docSlugParam = ${param.docSlug != null and !#strings.isEmpty(param.docSlug) ? param.docSlug : null},
-      renderDoc = ${docMode != 'catalog' or docSlugParam != null},
       doc = ${docSlug != null ? minidocsFinder.getDocBySlug(docSlug) : null}
     "
-    th:attr="data-doc-mode=${docMode}"
+    th:attr="data-doc-mode=${docMode}, data-doc-slug=${docSlug}"
   >
     <!-- 顶部工具条：左侧知识库标识，右侧 点赞 / 访问量 / 返回 / 书签 / 分享 -->
     <div
@@ -231,15 +229,11 @@
       <div class="resize-handle sb-resize" data-resize="sb"></div>
 
       <!-- 中间：正文 -->
-      <main class="md-main" id="md-main">
+      <main class="md-main" id="md-main" th:attr="data-doc-slug=${docSlug}">
         <div th:if="${doc != null}">
-          <div
-            class="md-content"
-            id="md-prose"
-            th:utext="${doc != null and renderDoc ? doc.spec.content : ''}"
-          ></div>
-          <!-- 目录模式：目录不是文档，右侧无内容可显示，等待 JS 打开其下第一个子文档 -->
-          <div class="md-empty md-doc-loading" th:if="${!renderDoc}">
+          <!-- 正文改由前端 Markdown 渲染器输出（插件 1.0.5 起不再存储渲染后的 HTML） -->
+          <div class="md-content" id="md-prose" data-md-render="pending"></div>
+          <div class="md-empty md-doc-loading">
             <span class="md-loading-spin" aria-hidden="true"></span>
             <span>正在打开文档...</span>
           </div>
@@ -285,9 +279,47 @@
             <line x1="3" y1="18" x2="3" y2="18"></line>
           </svg>
           <span>目录</span>
+          <button
+            class="md-toc-collapse"
+            id="md-toc-collapse"
+            type="button"
+            title="收起大纲"
+            aria-label="收起大纲"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
         <ul class="md-toc-list" id="md-toc-list"></ul>
       </nav>
+      <button
+        class="md-toc-expand"
+        id="md-toc-expand"
+        type="button"
+        title="展开大纲"
+        aria-label="展开大纲"
+        th:if="${doc}"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="md-toc-expand-text">大纲</span>
+      </button>
     </div>
 
     <!-- 底部：知识库统计 + 文章信息栏 -->
@@ -314,6 +346,7 @@
         <span><b id="md-words">0</b> 字</span>
         <span class="sep"></span>
         <span class="md-bottom-lines"><b id="md-lines">0</b> 行</span>
+        <span class="sep"></span>
         <span class="md-mi" th:if="${doc.spec.author != null and !doc.spec.author.isEmpty()}">
           <svg
             viewBox="0 0 24 24"
@@ -328,9 +361,7 @@
           </svg>
           <span class="md-author-text" th:text="${doc.spec.author}"></span>
         </span>
-      </div>
-
-      <div class="md-bottom-meta">
+        <span class="sep" th:if="${doc.spec.author != null and !doc.spec.author.isEmpty()}"></span>
         <span class="md-mi" th:if="${doc.metadata.creationTimestamp != null}">
           <svg
             viewBox="0 0 24 24"
@@ -409,7 +440,7 @@
       >
         <a
           class="md-tree-link"
-          th:href="@{'/docs/view/' + ${kbSlug} + '?docSlug=' + ${node.slug}}"
+          th:href="@{'/docs/view/' + ${kbSlug} + '?ds=' + ${node.slug}}"
           th:attr="data-slug=${node.slug},
                     data-name=${node.name},
                     data-title=${node.title}"

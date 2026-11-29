@@ -10,7 +10,7 @@
 
 [![Halo](https://img.shields.io/badge/Halo-%3E%3D2.26-10B981?style=flat-square)](https://halo.run)
 [![License](https://img.shields.io/badge/License-GPL--3.0-10B981?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.1.11-10B981?style=flat-square)](https://github.com/cosolar/halo-theme-cosolar/releases)
+[![Version](https://img.shields.io/badge/Version-1.1.12-10B981?style=flat-square)](https://github.com/cosolar/halo-theme-cosolar/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-Next-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 
@@ -36,7 +36,7 @@
 - 🔤 **双图标库 + 离线友好** — Iconify（默认，按需加载）与 iconfont 双模式；导航 / 分类 / 标签等内置 SVG 图标已本地化，配合本地字体即可完全离线部署。
 - 👤 **深度可定制登录页** — 左右分栏布局，品牌区占比、遮罩层开关、渐变主色与透明度（明暗双模各自可配）全部后台可调；主题色防闪烁。
 - 🔗 **友链 / RSS / 图库三大扩展页** — 友链页含分组筛选、实时搜索、在线 / 回链状态徽章与邮件申请 CTA；RSS 资讯页三栏聚合订阅动态；图库页照片墙支持分组浏览与登录态可控的上传 / 删除权限。
-- 📚 **知识库阅读体验** — 配合 MiniDocs 插件：列表页含统计看板、标签 / 创建者筛选、四种排序与卡片 / 列表双视图；阅读页为「文档树 + 正文 + 大纲」三栏布局，两侧栏宽度可拖拽，支持匿名点赞与链接分享。
+- 📚 **知识库阅读体验** — 配合 MiniDocs 插件：列表页含统计看板、标签 / 创建者筛选、四种排序与卡片 / 列表双视图；阅读页为「文档树 + 正文 + 大纲」三栏布局，两侧栏宽度可拖拽，支持大纲收起、阅读位置记忆、mermaid 图切换 / 放大、匿名点赞与链接分享。
 
 ## 💻 环境要求
 

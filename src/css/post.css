@@ -5,6 +5,39 @@
 /* ============================================
    POST LAYOUT (Article + TOC)
    ============================================ */
+
+/* mermaid 图可点击放大查看 */
+.prose .mermaid svg,
+.prose figure[data-type="mermaid"] svg {
+  cursor: zoom-in;
+}
+
+/* mermaid 等内联 SVG 灯箱 */
+/* mermaid 等内联 SVG 灯箱：固定为视口大小的居中舞台，放大时通过改变 svg 实际像素尺寸重绘（保持矢量清晰） */
+.pv-iv-svg {
+  width: 92vw;
+  height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  will-change: transform;
+}
+.pv-iv-svg[hidden] {
+  display: none;
+}
+.pv-iv-svg svg {
+  flex: none;
+  display: block;
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  padding: 12px;
+  box-sizing: border-box;
+}
+[data-theme="dark"] .pv-iv-svg svg {
+  background: #16211f;
+}
 .post-layout {
   display: grid;
   grid-template-columns: 56px 1fr var(--toc-width);

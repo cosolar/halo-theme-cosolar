@@ -94,7 +94,7 @@ fetch(
 - 服务端做**分享级校验**：
   - 分享已开启（`spec.shareEnabled=true`）且未过期（`spec.shareExpiresAt`），否则返回 `404`；
   - 若设置了访问密码（`spec.sharePassword`），请求需携带通过分享页密码验证后下发的 HttpOnly 访问 cookie，否则返回 `403`（需要访问密码）。
-- 分享页本身（`GET /docs/share/{shareToken}?docSlug=xxx`）由插件直接渲染完整阅读页（`doc_share.html`），无需调用上述 API 即可浏览文档；stats / like 端点供分享页展示访问量与点赞交互使用。
+- 分享页本身（`GET /docs/share/{shareToken}?ds=xxx`）由插件直接渲染完整阅读页（`doc_share.html`），无需调用上述 API 即可浏览文档；stats / like 端点供分享页展示访问量与点赞交互使用。
 - 分享无次数、无人数上限；关闭分享后外链立即失效，重新开启沿用原 `shareToken`（外链地址不变）。
 
 ### 匿名访问说明
@@ -172,18 +172,18 @@ Console API 位于 `console.api.minidocs.halo.run/v1alpha1`，供 Console 前端
 
 #### 知识库（`KnowledgeBaseConsoleEndpoint`）
 
-| 端点                                                                         | 方法     | 说明                                                                                                                                                                                        |
-| ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/stats`          | `GET`    | 聚合当前用户**可访问**的知识库/文档统计（总数、公开/私有数、文档数、月度环比 `kbGrowth`/`docGrowth`、公开占比 `publicRatio`）；仅统计当前用户有权限访问的资源，避免向普通用户泄露私有库数量 |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/settings`       | `GET`    | 返回 `{ "codeBlockTheme": "…" }`，供 Markdown 编辑器读取代码块高亮主题（不依赖 Halo 超管专属的 `/json-config` 接口）                                                                        |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases`                | `GET`    | 分页列出知识库；支持 `keyword`、`publicVisible`、`page`、`size`、`sortBy`                                                                                                                   |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `GET`    | 获取单个知识库（含私有）                                                                                                                                                                    |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases`                | `POST`   | 创建知识库                                                                                                                                                                                  |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `PUT`    | 整体更新知识库 `spec`                                                                                                                                                                       |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `DELETE` | 删除知识库（级联删除其下文档）                                                                                                                                                              |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/import`         | `POST`   | 批量导入整个知识库（multipart ZIP 上传，创建新知识库及其文档）                                                                                                                              |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/import/preview` | `POST`   | 导入预览（multipart ZIP 上传，仅解析并返回待导入内容清单，不写入）                                                                                                                          |
-| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/export`         | `POST`   | 批量导出知识库为 ZIP（JSON body `{ "names": [...] }`，受基础设置项 `allowDocExport` 约束）                                                                                                  |
+| 端点                                                                         | 方法     | 说明                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/stats`          | `GET`    | 聚合当前用户**可访问**的知识库/文档统计（总数、公开/私有数、已分享数 `shareCount`、文档数、月度环比 `kbGrowth`/`docGrowth`、公开占比 `publicRatio`）；仅统计当前用户有权限访问的资源，避免向普通用户泄露私有库数量                         |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/settings`       | `GET`    | 返回 `{ "codeBlockTheme": "…", "showStats": true }`，供 Markdown 编辑器读取代码块高亮主题，并返回控制台统计栏总开关 `showStats`（对应基础设置项「控制台知识库管理页显示统计栏」，默认 `true`；不依赖 Halo 超管专属的 `/json-config` 接口） |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases`                | `GET`    | 分页列出知识库；支持 `keyword`、`publicVisible`、`page`、`size`、`sortBy`                                                                                                                                                                  |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `GET`    | 获取单个知识库（含私有）                                                                                                                                                                                                                   |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases`                | `POST`   | 创建知识库                                                                                                                                                                                                                                 |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `PUT`    | 整体更新知识库 `spec`                                                                                                                                                                                                                      |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/{name}`         | `DELETE` | 删除知识库（级联删除其下文档）                                                                                                                                                                                                             |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/import`         | `POST`   | 批量导入整个知识库（multipart ZIP 上传，创建新知识库及其文档）                                                                                                                                                                             |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/import/preview` | `POST`   | 导入预览（multipart ZIP 上传，仅解析并返回待导入内容清单，不写入）                                                                                                                                                                         |
+| `/apis/console.api.minidocs.halo.run/v1alpha1/knowledgebases/export`         | `POST`   | 批量导出知识库为 ZIP（JSON body `{ "names": [...] }`，受基础设置项 `allowDocExport` 约束）                                                                                                                                                 |
 
 > 路径中的 `{name}` 支持知识库的 `metadata.name` 或 `spec.slug`（经 `getBySlugOrName` 解析）。
 
@@ -276,7 +276,7 @@ Console API 位于 `console.api.minidocs.halo.run/v1alpha1`，供 Console 前端
 }
 ```
 
-创建文档（`POST /knowledgebases/{name}/docs`）请求体为 `KnowledgeBaseDoc` JSON，`spec.phase` 默认草稿（`draft`）。`spec` 主要字段：`knowledgeBaseName`（必填，所属知识库名）、`title`（必填）、`slug`、`author`、`cover`、`summary`、`raw`（原始 Markdown 文本）、`content`（渲染后的 HTML，由编辑器生成并保存）、`parentName`（父文档名，空为顶级）、`priority`、`tags`、`phase`：
+创建文档（`POST /knowledgebases/{name}/docs`）请求体为 `KnowledgeBaseDoc` JSON，`spec.phase` 默认草稿（`draft`）。`spec` 主要字段：`knowledgeBaseName`（必填，所属知识库名）、`title`（必填）、`slug`、`author`、`cover`、`summary`、`raw`（原始 Markdown 文本，阅读页在浏览器端实时渲染；不再写入 HTML 内容字段）、`parentName`（父文档名，空为顶级）、`priority`、`tags`、`phase`：
 
 ```json
 {

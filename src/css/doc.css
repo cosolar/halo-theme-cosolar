@@ -272,6 +272,35 @@
   transform: translateY(0) scale(0.96);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
+/* 暗色：返回按钮改用深色玻璃底 + 主色描边/文字，避免白底在暗色工具条上过亮 */
+[data-theme="dark"] .nav-btn--kb {
+  color: var(--color-primary-light);
+  border-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary) 15%, transparent),
+      color-mix(in srgb, var(--color-primary) 6%, transparent)
+    ),
+    var(--md-card);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+[data-theme="dark"] .nav-btn--kb:hover {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--color-primary) 62%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 32%, transparent),
+    color-mix(in srgb, var(--color-primary) 16%, transparent)
+  );
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--color-primary) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+}
+[data-theme="dark"] .nav-btn--kb:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 4%, transparent);
+}
 .nav-btn--bm {
   color: #b45309;
   border-color: #fcd34d;
@@ -345,6 +374,10 @@ figure[data-type="mermaid"] .cherry-mermaid-source-toolbar-panel[data-mode="prev
 figure[data-type="mermaid"] .cherry-mermaid-source-toolbar-panel[data-mode="preview"] .mermaid {
   max-width: 100%;
   height: auto;
+}
+/* mermaid 图可点击放大查看 */
+figure[data-type="mermaid"] .cherry-mermaid-source-toolbar-panel[data-mode="preview"] svg {
+  cursor: zoom-in;
 }
 [data-theme="dark"] figure[data-type="mermaid"] {
   background: #1e2b29;
@@ -605,6 +638,121 @@ li.md-leaf > a {
 .md-doc-loading.is-hidden {
   display: none;
 }
+/* ===== 前端渲染正文（markdown-it / mermaid / Myst grid）===== */
+.md-content.md-shiki-enabled pre {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+.md-content.md-shiki-enabled pre code {
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+.md-content shiki-code {
+  display: block;
+  margin: 1em 0;
+}
+/* mermaid 图「图片 / 代码」切换：主题在 .md-mermaid 外层补控件，
+   插件渲染器若自带 bar / src 结构则隐藏，避免两套 UI 叠在一起 */
+.md-mermaid {
+  display: block;
+  margin: 1em 0;
+  min-height: 40px;
+}
+.md-mermaid-bar,
+.md-mermaid-src {
+  display: none;
+}
+[data-theme="dark"] .md-mermaid {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+}
+.md-mermaid-wrap {
+  margin: 1em 0;
+  padding: 10px;
+  background: var(--md-card);
+  border: 1px solid var(--md-border);
+  border-radius: 10px;
+}
+.md-mermaid-wrap .md-mermaid {
+  margin: 0;
+}
+.md-mermaid-tabs {
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px;
+  margin-bottom: 6px;
+  background: var(--md-bg2);
+  border: 1px solid var(--md-border);
+  border-radius: 9999px;
+}
+.md-mermaid-tabs button {
+  padding: 2px 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--md-sub);
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.md-mermaid-tabs button:hover {
+  color: var(--md-primary);
+}
+.md-mermaid-tabs button.active {
+  color: var(--md-primary-ink);
+  background: var(--md-primary-bg);
+  font-weight: 600;
+}
+.md-mermaid[hidden] {
+  display: none;
+}
+.md-mermaid-source {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--md-bg2);
+  border: none;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre;
+}
+.md-mermaid-source[hidden] {
+  display: none;
+}
+/* 渲染器会给 svg 写内联 max-width，这里放开让图铺满卡片，避免小字看不清 */
+.md-mermaid svg {
+  display: block;
+  width: 100%;
+  max-width: 100% !important;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+.md-mermaid-error {
+  display: block;
+  color: var(--md-sub);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.myst-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--myst-cols, 1), minmax(0, 1fr));
+  gap: 16px;
+  margin: 1em 0;
+}
+.myst-grid-item {
+  min-width: 0;
+}
 .md-tree a.md-catalog-link .md-title-text {
   color: var(--md-sub);
   font-weight: 600;
@@ -784,7 +932,7 @@ li.md-leaf > a {
   padding: 11px 15px;
   background: var(--md-primary-bg);
   border-left: 4px solid var(--md-primary);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   color: var(--md-body);
 }
 .md-content blockquote > * {
@@ -915,6 +1063,117 @@ li.md-leaf > a {
   border-left: 1px solid var(--md-border);
   padding: 14px 12px;
 }
+
+/* 右侧大纲：收起 / 展开 */
+.md-toc-collapse {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-sub);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.md-toc-collapse:hover {
+  color: var(--md-primary);
+  background: var(--md-primary-bg);
+}
+.md-toc-collapse svg {
+  width: 14px;
+  height: 14px;
+}
+/* 收起后贴右边缘的「大纲」胶囊：主色描边 + 浅主色底，保证在浅色正文背景上足够显眼 */
+.md-toc-expand {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 12px 8px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--md-card));
+  border: 1.5px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-right: none;
+  border-radius: 9999px 0 0 9999px;
+  box-shadow:
+    -2px 2px 12px color-mix(in srgb, var(--color-primary) 18%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 6%, transparent);
+  cursor: pointer;
+  z-index: 12;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.md-toc-expand:hover {
+  color: var(--color-primary-hover);
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--md-card));
+  border-color: var(--color-primary);
+  box-shadow:
+    -2px 2px 16px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+[data-theme="dark"] .md-toc-expand {
+  color: var(--color-primary-light);
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--md-card));
+  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+[data-theme="dark"] .md-toc-expand:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--color-primary) 26%, var(--md-card));
+  border-color: color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+.md-toc-expand svg {
+  width: 13px;
+  height: 13px;
+}
+.md-toc-expand-text {
+  writing-mode: vertical-rl;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+@media (min-width: 1025px) {
+  .md-toc {
+    transition:
+      width 0.25s ease,
+      padding 0.25s ease,
+      opacity 0.2s ease,
+      border-color 0.25s ease;
+  }
+  .md-read.toc-collapsed .md-toc {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-left-color: transparent;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .md-read.toc-collapsed .toc-resize {
+    display: none;
+  }
+  .md-read.toc-collapsed .md-toc-expand {
+    display: inline-flex;
+  }
+}
+@media (max-width: 1024px) {
+  .md-toc-collapse {
+    display: none;
+  }
+}
 .md-toc-title {
   display: flex;
   align-items: center;
@@ -1016,36 +1275,32 @@ li.md-leaf > a {
 }
 
 /* ================= 拖拽手柄 ================= */
+/* 热区保留 6px 便于抓取，视觉上只是一根 1px 细线 */
 .resize-handle {
-  flex: 0 0 5px;
+  flex: 0 0 6px;
   align-self: stretch;
   cursor: col-resize;
-  border-radius: 3px;
   position: relative;
-  transition: background 0.15s ease;
   touch-action: none;
-}
-.resize-handle:hover,
-.resize-handle.dragging {
-  background: var(--md-primary);
 }
 .resize-handle::after {
   content: "";
   position: absolute;
-  top: 50%;
+  top: 10px;
+  bottom: 10px;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 3px;
-  height: 40px;
-  border-radius: 2px;
+  width: 1px;
+  transform: translateX(-50%);
   background: var(--md-border);
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  opacity: 0.7;
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease;
 }
 .resize-handle:hover::after,
 .resize-handle.dragging::after {
-  opacity: 1;
   background: var(--md-primary);
+  opacity: 1;
 }
 
 /* ================= 底部文章信息栏（随应用列排布，非 fixed） ================= */
@@ -1113,9 +1368,8 @@ li.md-leaf > a {
   width: 13px;
   height: 13px;
 }
-.md-bottom-meta .md-mi-label {
-  color: var(--md-title);
-  font-weight: 600;
+.md-bottom .md-mi-label {
+  font-weight: 400;
 }
 .md-bottom-meta .sep {
   color: var(--md-border);
@@ -1144,6 +1398,46 @@ li.md-leaf > a {
 .md-back-top:hover {
   background: var(--md-primary);
   color: #fff;
+}
+
+/* ===== 极细滚动条：知识库阅读页的滚动容器，低对比不干扰观感 ===== */
+.md-tree-wrap,
+.md-main,
+.md-toc,
+.md-mermaid-source,
+.md-content pre code {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--md-sub) 18%, transparent) transparent;
+}
+.md-tree-wrap::-webkit-scrollbar,
+.md-main::-webkit-scrollbar,
+.md-toc::-webkit-scrollbar,
+.md-mermaid-source::-webkit-scrollbar,
+.md-content pre code::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.md-tree-wrap::-webkit-scrollbar-track,
+.md-main::-webkit-scrollbar-track,
+.md-toc::-webkit-scrollbar-track,
+.md-mermaid-source::-webkit-scrollbar-track,
+.md-content pre code::-webkit-scrollbar-track {
+  background: transparent;
+}
+.md-tree-wrap::-webkit-scrollbar-thumb,
+.md-main::-webkit-scrollbar-thumb,
+.md-toc::-webkit-scrollbar-thumb,
+.md-mermaid-source::-webkit-scrollbar-thumb,
+.md-content pre code::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--md-sub) 18%, transparent);
+  border-radius: 9999px;
+}
+.md-tree-wrap::-webkit-scrollbar-thumb:hover,
+.md-main::-webkit-scrollbar-thumb:hover,
+.md-toc::-webkit-scrollbar-thumb:hover,
+.md-mermaid-source::-webkit-scrollbar-thumb:hover,
+.md-content pre code::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--md-sub) 40%, transparent);
 }
 
 .md-toast {
@@ -1177,6 +1471,31 @@ li.md-leaf > a {
   transition: none;
   will-change: transform;
 }
+/* mermaid 等内联 SVG 灯箱：固定为视口大小的居中舞台，放大时通过改变 svg 实际像素尺寸重绘（保持矢量清晰） */
+.md-image-viewer .md-iv-svg {
+  width: 92vw;
+  height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  will-change: transform;
+}
+.md-image-viewer .md-iv-svg[hidden] {
+  display: none;
+}
+.md-image-viewer .md-iv-svg svg {
+  flex: none;
+  display: block;
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  padding: 12px;
+  box-sizing: border-box;
+}
+[data-theme="dark"] .md-image-viewer .md-iv-svg svg {
+  background: #16211f;
+}
 .md-iv-toolbar {
   position: absolute;
   top: 18px;
@@ -1187,12 +1506,12 @@ li.md-leaf > a {
   gap: 6px;
   z-index: 2;
   padding: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 .md-iv-toolbar button {
   width: 38px;

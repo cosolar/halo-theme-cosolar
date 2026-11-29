@@ -122,6 +122,68 @@
 
   const mainEl = document.getElementById("md-main");
 
+  /* ===== 阅读位置记忆（按知识库 + 文档分别保存，刷新后还原） ===== */
+  const scrollKey = (slug: string): string => "minims:doc-scroll:" + kbSlugFromUrl() + "/" + slug;
+  let scrollSaveTimer = 0;
+  const saveScrollPos = (): void => {
+    if (!mainEl) return;
+    const slug =
+      mainEl.getAttribute("data-doc-slug") || new URL(location.href).searchParams.get("ds") || "";
+    if (!slug) return;
+    try {
+      localStorage.setItem(scrollKey(slug), String(mainEl.scrollTop));
+    } catch {
+      /* 隐私模式等场景写入失败时忽略 */
+    }
+  };
+  mainEl?.addEventListener(
+    "scroll",
+    () => {
+      window.clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = window.setTimeout(saveScrollPos, 150);
+    },
+    { passive: true },
+  );
+  window.addEventListener("pagehide", saveScrollPos);
+
+  function restoreScrollPos(slug: string): void {
+    if (!mainEl) return;
+    let saved = 0;
+    try {
+      saved = Number(localStorage.getItem(scrollKey(slug))) || 0;
+    } catch {
+      saved = 0;
+    }
+    if (saved <= 0) {
+      mainEl.scrollTop = 0;
+      return;
+    }
+    /* 图片 / mermaid 异步渲染会推迟最终高度，这里持续校正 2s；
+       期间用户主动滚动则立即让出控制权 */
+    const el = mainEl;
+    const deadline = performance.now() + 2000;
+    let aborted = false;
+    const abort = (): void => {
+      aborted = true;
+    };
+    const events: Array<keyof WindowEventMap> = ["wheel", "touchstart", "pointerdown", "keydown"];
+    events.forEach((name) => window.addEventListener(name, abort, { passive: true }));
+    const cleanup = (): void => events.forEach((name) => window.removeEventListener(name, abort));
+    const apply = (): void => {
+      if (aborted) {
+        cleanup();
+        return;
+      }
+      if (Math.abs(el.scrollTop - saved) > 4) el.scrollTop = saved;
+      if (performance.now() < deadline) {
+        window.setTimeout(apply, 150);
+      } else {
+        cleanup();
+      }
+    };
+    apply();
+  }
+
   /* 回到顶部（滚动中间正文容器） */
   const backTop = document.getElementById("md-back-top");
   backTop?.addEventListener("click", () => mainEl?.scrollTo({ top: 0, behavior: "smooth" }));
@@ -166,7 +228,7 @@
       ? "catalog"
       : "hierarchy";
 
-  /* 取目录模式下某父节点下第一个可阅读文档（递归下钻到叶子） */
+  /* 取某目录下第一篇可阅读文档：沿第一个子节点递归下钻到叶子 */
   function firstLeafLink(li: HTMLElement): HTMLElement | null {
     const childUl = li.querySelector<HTMLElement>(":scope > ul");
     if (!childUl) return null;
@@ -178,57 +240,139 @@
     return ownLi.classList.contains("md-has-child") ? firstLeafLink(ownLi) : first;
   }
 
-  /* 文档树：默认仅展开第一个父目录，其余折叠；并保持当前文档所在路径可见 */
+  /* 文档树：默认全部折叠，仅展开当前文档所在路径。
+     正文改由前端渲染，首屏确定目标文档后统一交由 switchDoc 拉取并渲染。 */
   (() => {
-    const hasChild = Array.from(document.querySelectorAll<HTMLElement>(".md-tree li.md-has-child"));
-    hasChild.forEach((li) => li.classList.add("md-fold"));
-    const firstParent = document.querySelector<HTMLElement>(".md-tree > li.md-has-child");
-    if (firstParent) firstParent.classList.remove("md-fold");
+    document
+      .querySelectorAll<HTMLElement>(".md-tree li.md-has-child")
+      .forEach((li) => li.classList.add("md-fold"));
+
+    /* 展开节点自身（若为目录）及所有祖先目录，保证选中项可见 */
+    const expandPath = (link: HTMLElement): void => {
+      let p = link.closest<HTMLElement>("li.md-has-child");
+      while (p) {
+        p.classList.remove("md-fold");
+        p = p.parentElement ? p.parentElement.closest<HTMLElement>("li.md-has-child") : null;
+      }
+    };
+
     const active = document.querySelector<HTMLElement>(".md-tree a.active");
-    let p = active ? active.closest<HTMLElement>("li.md-has-child") : null;
-    while (p) {
-      p.classList.remove("md-fold");
-      p = p.parentElement ? p.parentElement.closest<HTMLElement>("li.md-has-child") : null;
-    }
-    /* 目录模式约定：
-       - 点击目录（父文档）仅展开 / 折叠，不打开文档（见下方点击拦截）
-       - 首次打开（URL 无 docSlug）默认展开第一个目录并打开其下第一个文档 */
-    if (docMode === "catalog") {
-      const hasDocParam = new URLSearchParams(window.location.search).get("docSlug");
-      if (!hasDocParam) {
-        const root = document.querySelector<HTMLElement>(".md-tree > li.md-has-child");
-        if (root) {
-          root.classList.remove("md-fold");
-          const leaf = firstLeafLink(root);
-          const slug = leaf?.getAttribute("data-slug") || leaf?.getAttribute("data-name") || "";
-          if (leaf && slug) void switchDoc(slug, leaf);
-        }
-      } else if (active) {
-        /* 直链访问的是目录父文档时：清空父文档内容（目录不是文档），改打开其下第一个可阅读文档 */
-        const parentLi = active.closest<HTMLElement>("li.md-has-child");
-        if (parentLi) {
-          const leaf = firstLeafLink(parentLi);
-          const slug = leaf?.getAttribute("data-slug") || leaf?.getAttribute("data-name") || "";
-          if (leaf && slug) {
-            const proseEl = document.getElementById("md-prose");
-            if (proseEl) proseEl.innerHTML = "";
-            void switchDoc(slug, leaf);
-          }
+    if (active) expandPath(active);
+
+    /* 目录模式：当前选中的是目录父文档时（含无参首次进入默认选中的第一篇），
+       改为打开其下第一篇文档。仅看 active 自己直属的 li：
+       closest 会越级匹配祖先目录，把叶子文档误判成目录 */
+    if (docMode === "catalog" && active) {
+      const activeLi = active.closest<HTMLElement>("li");
+      if (activeLi && activeLi.classList.contains("md-has-child")) {
+        const leaf = firstLeafLink(activeLi);
+        const slug = leaf?.getAttribute("data-slug") || leaf?.getAttribute("data-name") || "";
+        if (leaf && slug) {
+          expandPath(leaf);
+          void switchDoc(slug, leaf);
+          return;
         }
       }
     }
+
+    /* 目标文档：URL 指定（服务端已标记 active）优先，否则取树中第一篇叶子 */
+    let target = active;
+    if (!target) {
+      const firstRoot = document.querySelector<HTMLElement>(".md-tree > li");
+      const firstLink = firstRoot?.querySelector<HTMLElement>(":scope > a.md-tree-link") || null;
+      target =
+        firstRoot && firstRoot.classList.contains("md-has-child")
+          ? firstLeafLink(firstRoot) || firstLink
+          : firstLink;
+    }
+    if (!target) return;
+    expandPath(target);
+    const targetSlug = target.getAttribute("data-slug") || target.getAttribute("data-name") || "";
+    if (!targetSlug) return;
+    void switchDoc(targetSlug, target);
   })();
 
   const prose = document.getElementById("md-prose");
 
+  /* ===== 正文渲染：插件 1.0.5 起文档只存 Markdown 源码，交前端渲染器输出 ===== */
+  const READER_URL = "/plugins/halo-plugin-minidocs/assets/static/reader/reader.js?v=2";
+  type Reader = { mount: (el: HTMLElement, raw: string) => Promise<void> };
+  let readerPromise: Promise<Reader | null> | null = null;
+  function loadReader(): Promise<Reader | null> {
+    if (!readerPromise) {
+      readerPromise = import(/* @vite-ignore */ READER_URL)
+        .then(() => (window as unknown as { MDReader?: Reader }).MDReader || null)
+        .catch((e: unknown) => {
+          console.error("[doc] 阅读页渲染器加载失败，降级显示源码", e);
+          return null;
+        });
+    }
+    return readerPromise;
+  }
+  /* 渲染正文：优先 Markdown 源码；旧版插件回退已渲染 HTML；都不存在则清空 */
+  async function renderDocContent(
+    el: HTMLElement,
+    data: { raw?: unknown; spec?: Record<string, unknown> | null } | null,
+  ): Promise<void> {
+    const raw = data?.raw != null ? data.raw : data?.spec?.raw;
+    if (raw != null) {
+      const reader = await loadReader();
+      if (reader) {
+        await reader.mount(el, String(raw));
+      } else {
+        el.textContent = String(raw);
+      }
+      return;
+    }
+    const html = data?.spec?.content;
+    el.innerHTML = typeof html === "string" ? html : "";
+  }
+
   /* ===== 无刷新切文章（SPA 局部加载）状态 ===== */
   let currentHeads: HTMLHeadingElement[] = [];
   let currentTocItems: Element[] = [];
+  /* 点击大纲后锁定 scroll-spy，直到用户主动滚动：
+     多个标题同屏 / 页面已到底时，程序性滚动无法把目标标题送到判定线，
+     不能让 scroll-spy 把点击选中的高亮覆盖掉 */
+  let spyLocked = false;
+  const unlockSpy = (e?: Event): void => {
+    if (e && e.type === "pointerdown") {
+      const el = e.target as HTMLElement | null;
+      if (el && el.closest("#md-toc")) return; // 点击大纲本身不算主动滚动
+    }
+    spyLocked = false;
+  };
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((evt) =>
+    window.addEventListener(evt, unlockSpy, { passive: true }),
+  );
+
+  /* 正文滚动：自定义短时平滑（200ms），避免长文档下浏览器默认 smooth 过慢 */
+  let scrollAnim = 0;
+  function scrollMainTo(top: number): void {
+    if (!mainEl) return;
+    cancelAnimationFrame(scrollAnim);
+    const start = mainEl.scrollTop;
+    const dist = top - start;
+    if (Math.abs(dist) < 4) {
+      mainEl.scrollTop = top;
+      return;
+    }
+    const dur = 200;
+    const t0 = performance.now();
+    const ease = (p: number): number => 1 - Math.pow(1 - p, 3);
+    const step = (now: number): void => {
+      const p = Math.min(1, (now - t0) / dur);
+      mainEl.scrollTop = start + dist * ease(p);
+      if (p < 1) scrollAnim = requestAnimationFrame(step);
+    };
+    scrollAnim = requestAnimationFrame(step);
+  }
 
   /* scroll-spy 委托：一次性绑定，读取 currentHeads/currentTocItems（每次渲染刷新） */
   const onScrollSpy = (): void => {
     const tocList = document.getElementById("md-toc-list");
     if (!tocList || !currentHeads.length) return;
+    if (spyLocked) return;
     let cur: HTMLHeadingElement | null = null;
     /* 判定线与大纲点击滚动偏移(-16)统一并留容差，避免标题滚到顶部下方时高亮停在上一标题 */
     const topBias = mainEl ? mainEl.getBoundingClientRect().top + 20 : 88;
@@ -423,38 +567,83 @@
     });
   }
 
+  /* mermaid 图「图片 / 代码」切换：在 .md-mermaid 外层补一组切换控件，
+     图片面板为渲染后的 svg，代码面板展示 data-mermaid 里的源码 */
+  function wrapMermaid(): void {
+    if (!prose) return;
+    prose.querySelectorAll<HTMLElement>(".md-mermaid").forEach((fig) => {
+      if (fig.parentElement?.classList.contains("md-mermaid-wrap")) return;
+      const encoded = fig.getAttribute("data-mermaid") || "";
+      if (!encoded) return;
+      let raw = encoded;
+      try {
+        raw = decodeURIComponent(encoded);
+      } catch {
+        /* 非 URI 编码时保留原值 */
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "md-mermaid-wrap";
+      const tabs = document.createElement("div");
+      tabs.className = "md-mermaid-tabs";
+      tabs.innerHTML =
+        '<button type="button" data-mode="preview" class="active">图片</button>' +
+        '<button type="button" data-mode="source">代码</button>';
+      const source = document.createElement("pre");
+      source.className = "md-mermaid-source";
+      source.textContent = raw;
+      source.hidden = true;
+      fig.parentNode?.insertBefore(wrap, fig);
+      wrap.appendChild(tabs);
+      wrap.appendChild(fig);
+      wrap.appendChild(source);
+      tabs.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>("button[data-mode]");
+        if (!btn) return;
+        const mode = btn.getAttribute("data-mode");
+        tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        fig.hidden = mode !== "preview";
+        source.hidden = mode !== "source";
+      });
+    });
+  }
+
   /* 重建正文相关的所有增强（代码块 + 目录 + 底部统计 + 时间 + 路由） */
   function buildPostRender(): void {
     if (!prose) return;
 
     /* 表格：包裹为横向滚动容器 */
     wrapDocTables();
+    /* mermaid：补回「图片 / 代码」切换 */
+    wrapMermaid();
 
-    /* 代码块：语言标签 + 复制按钮 */
-    prose.querySelectorAll<HTMLElement>("pre").forEach((pre) => {
-      if (pre.closest(".cherry-mermaid-source-toolbar-panel")) return; // mermaid 源码由 tab 显示
-      pre.style.position = "relative";
-      const code = pre.querySelector("code");
-      if (code) {
-        const langMatch = code.className.match(/language-([\w-]+)/);
-        if (langMatch) {
-          const s = document.createElement("span");
-          s.className = "md-lang";
-          s.textContent = langMatch[1];
-          pre.appendChild(s);
+    /* 代码块：语言标签 + 复制按钮。
+       站点启用 shiki 时由 shiki-code 组件接管高亮与复制，主题跳过，避免按钮重复 */
+    if (!prose.classList.contains("md-shiki-enabled")) {
+      prose.querySelectorAll<HTMLElement>("pre").forEach((pre) => {
+        if (pre.closest(".cherry-mermaid-source-toolbar-panel")) return; // mermaid 源码由 tab 显示
+        pre.style.position = "relative";
+        const code = pre.querySelector("code");
+        if (code) {
+          const langMatch = code.className.match(/language-([\w-]+)/);
+          if (langMatch) {
+            const s = document.createElement("span");
+            s.className = "md-lang";
+            s.textContent = langMatch[1];
+            pre.appendChild(s);
+          }
         }
-      }
-      const btn = document.createElement("button");
-      btn.className = "md-copy";
-      btn.type = "button";
-      btn.textContent = "复制";
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        copyText(pre.innerText.replace(/\n{3,}/g, "\n\n"));
-        toast("已复制");
+        const btn = document.createElement("button");
+        btn.className = "md-copy";
+        btn.type = "button";
+        btn.textContent = "复制";
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          copyText(pre.innerText.replace(/\n{3,}/g, "\n\n"));
+          toast("已复制");
+        });
+        pre.appendChild(btn);
       });
-      pre.appendChild(btn);
-    });
+    }
 
     /* 大纲：为标题生成锚点 + 目录（可反复重建） */
     const cache: Record<string, number> = {};
@@ -535,9 +724,12 @@
               const mainRect = mainEl.getBoundingClientRect();
               const tRect = t.getBoundingClientRect();
               const targetTop = mainEl.scrollTop + (tRect.top - mainRect.top) - 16;
-              mainEl.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+              scrollMainTo(Math.max(0, targetTop));
             }
             history.replaceState(null, "", location.pathname + location.search + "#" + it.id);
+            /* 立即高亮当前项并锁定 scroll-spy，直到用户主动滚动 */
+            spyLocked = true;
+            currentTocItems.forEach((x) => x.classList.toggle("active", x === item));
           });
           item.appendChild(link);
 
@@ -617,6 +809,7 @@
     if (!curKb || !slug) return;
     const docName = link.getAttribute("data-name") || ""; // metadata.name(UUID)，Console API 定位文档用
     type DocMeta = {
+      raw?: unknown;
       spec?: Record<string, unknown>;
       metadata?: { creationTimestamp?: string };
     } | null;
@@ -653,9 +846,9 @@
         return;
       }
 
-      /* 正文（#md-prose 常驻容器，仅替换 innerHTML） */
-      if (prose) prose.innerHTML = (spec.content as string) || "";
-      /* 目录模式首次加载：隐藏「正在打开文档」提示 */
+      /* 正文：新版插件只存 Markdown 源码，交前端渲染器渲染；旧版回退已渲染 HTML */
+      if (prose) await renderDocContent(prose, meta);
+      /* 隐藏「正在打开文档」提示 */
       const loadingEl = document.querySelector<HTMLElement>(".md-doc-loading");
       if (loadingEl) loadingEl.classList.add("is-hidden");
 
@@ -687,16 +880,19 @@
       const title = typeof spec.title === "string" ? spec.title : "";
       document.title = title ? title + " - " + root : "知识库阅读";
 
-      /* 地址栏更新（不刷新页面） */
+      /* 地址栏更新：统一使用 ?ds=，并清理历史 ?docSlug= */
       const u = new URL(location.href);
-      u.searchParams.set("docSlug", slug);
+      u.searchParams.set("ds", slug);
+      u.searchParams.delete("docSlug");
+      u.hash = "";
       history.pushState(null, "", u.pathname + u.search);
+      document.getElementById("md-main")?.setAttribute("data-doc-slug", slug);
 
       /* 通知 plugin-shiki 重新扫描并高亮新插入的代码块（SPA 官方钩子） */
       window.dispatchEvent(new Event("pjax:complete"));
 
-      /* 回到正文顶部 */
-      mainEl?.scrollTo({ top: 0 });
+      /* 还原该文档上次的阅读位置（新文档则回到顶部） */
+      restoreScrollPos(slug);
 
       /* 移动端切文后自动收起目录抽屉 */
       if (window.matchMedia("(max-width: 860px)").matches) setDrawer(null);
@@ -837,6 +1033,11 @@
     const img = document.createElement("img");
     img.alt = "";
     viewer.appendChild(img);
+    /* mermaid 等内联 SVG 的承载容器（与 img 共用缩放 / 拖动逻辑） */
+    const svgHost = document.createElement("div");
+    svgHost.className = "md-iv-svg";
+    svgHost.hidden = true;
+    viewer.appendChild(svgHost);
     document.body.appendChild(viewer);
 
     const MIN = 0.5;
@@ -855,7 +1056,19 @@
     let pinchDist = 0;
     let pinchScale = 1;
 
+    /* 当前灯箱中的 SVG：按目标像素尺寸矢量重绘。
+       若只对容器做 scale 变换，浏览器会把矢量内容按初始分辨率栅格化后拉伸，放大会糊 */
+    let svgEl: SVGSVGElement | null = null;
+    let svgBaseW = 0;
+    let svgBaseH = 0;
+
     function applyTransform(): void {
+      if (!svgHost.hidden && svgEl) {
+        svgEl.style.width = Math.round(svgBaseW * scale) + "px";
+        svgEl.style.height = Math.round(svgBaseH * scale) + "px";
+        svgHost.style.transform = "translate(" + x + "px, " + y + "px)";
+        return;
+      }
       img.style.transform = "translate(" + x + "px, " + y + "px) scale(" + scale + ")";
     }
     function resetView(): void {
@@ -876,11 +1089,52 @@
       applyTransform();
     }
 
-    function open(src: string): void {
-      img.src = src;
+    function show(): void {
       resetView();
       viewer.classList.add("open");
       document.body.style.overflow = "hidden";
+    }
+    function openImage(src: string): void {
+      svgEl = null;
+      svgHost.hidden = true;
+      svgHost.innerHTML = "";
+      img.hidden = false;
+      img.style.transform = "";
+      img.src = src;
+      show();
+    }
+    /* mermaid 等内联 SVG：克隆后放入灯箱，保留原始图形与配色。
+       克隆体移除宽高后若只靠 CSS width:auto，在 flex 容器中会塌陷成 0 尺寸，
+       这里按 viewBox 比例算出明确像素尺寸，保证图形完整可见 */
+    function openSvg(source: SVGSVGElement): void {
+      const clone = source.cloneNode(true) as SVGSVGElement;
+      clone.removeAttribute("width");
+      clone.removeAttribute("height");
+      clone.removeAttribute("style");
+      clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      const vb = (clone.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+      const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 1600;
+      const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 900;
+      const ratio = vw / vh;
+      let w = Math.min(window.innerWidth * 0.9, 1800);
+      let h = w / ratio;
+      const maxH = window.innerHeight * 0.86;
+      if (h > maxH) {
+        h = maxH;
+        w = h * ratio;
+      }
+      clone.style.width = Math.round(w) + "px";
+      clone.style.height = Math.round(h) + "px";
+      svgEl = clone;
+      svgBaseW = w;
+      svgBaseH = h;
+      img.hidden = true;
+      img.removeAttribute("src");
+      img.style.transform = "";
+      svgHost.innerHTML = "";
+      svgHost.appendChild(clone);
+      svgHost.hidden = false;
+      show();
     }
     function close(): void {
       viewer.classList.remove("open");
@@ -888,21 +1142,51 @@
       pointers.clear();
     }
 
-    /* 点击正文任意图片打开灯箱（委托，SPA 切文后依然生效） */
-    content.addEventListener("click", (e) => {
-      const target = e.target as HTMLElement | null;
-      if (!target || target.tagName !== "IMG") return;
-      if (target.closest(".cherry-mermaid-source-toolbar-panel")) return;
-      const src = (target as HTMLImageElement).currentSrc || (target as HTMLImageElement).src;
-      e.preventDefault();
-      open(src);
-    });
+    /* 点击正文图片 / mermaid 图打开主题灯箱（委托 + 捕获阶段：
+       先于插件渲染器自己的灯箱拦截，避免两套灯箱/滚动锁定叠加） */
+    content.addEventListener(
+      "click",
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        /* mermaid 渲染结果：新版为 .md-mermaid，旧版为 figure[data-type="mermaid"] */
+        const mermaidHost = target.closest(
+          'figure[data-type="mermaid"], .cherry-mermaid, .md-mermaid, .mermaid',
+        );
+        if (mermaidHost) {
+          /* 渲染器自带的「图片 / 代码」切换栏与源码面板点击不打开灯箱 */
+          if (
+            target.closest(
+              '.cherry-mermaid-source-toolbar-panel[data-mode="source"], .md-mermaid-bar, .md-mermaid-src',
+            )
+          )
+            return;
+          const svg =
+            (target.closest("svg") as SVGSVGElement | null) ||
+            (mermaidHost.querySelector("svg") as SVGSVGElement | null);
+          if (svg) {
+            e.preventDefault();
+            e.stopPropagation();
+            openSvg(svg);
+            return;
+          }
+        }
+        if (target.tagName !== "IMG") return;
+        if (target.closest(".cherry-mermaid-source-toolbar-panel")) return;
+        const src = (target as HTMLImageElement).currentSrc || (target as HTMLImageElement).src;
+        e.preventDefault();
+        e.stopPropagation();
+        openImage(src);
+      },
+      true,
+    );
 
-    /* 点击背景/空白关闭；点击图片本身不关闭（拖动过也不关闭） */
+    /* 点击背景/空白关闭；只有点中图片或 SVG 图形本身才不关闭（拖动过也不关闭） */
     viewer.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest(".md-iv-toolbar button")) return;
-      if (t === img) return;
+      /* .md-iv-svg 是接近满屏的居中容器，其空白区域也应视为背景 */
+      if (t === img || t.closest(".md-iv-svg svg")) return;
       if (moved) {
         moved = false;
         return;
@@ -999,6 +1283,14 @@
     });
   }
   initImageLightbox();
+
+  /* 右侧大纲收起 / 展开（桌面端）：收起后贴边显示「大纲」胶囊，点击再展开 */
+  document
+    .getElementById("md-toc-collapse")
+    ?.addEventListener("click", () => readEl?.classList.add("toc-collapsed"));
+  document
+    .getElementById("md-toc-expand")
+    ?.addEventListener("click", () => readEl?.classList.remove("toc-collapsed"));
 
   /* 知识库名称截断时，悬停用气泡显示完整内容 */
   function initKbNameTips(): void {
