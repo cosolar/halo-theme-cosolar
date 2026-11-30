@@ -156,30 +156,30 @@
     transform 0.18s ease;
 }
 .nav-btn.nav-btn--like:hover {
-  border-color: color-mix(in srgb, #f43f5e 32%, transparent);
-  background: color-mix(in srgb, #f43f5e 6%, var(--md-card));
+  border-color: color-mix(in srgb, var(--color-primary) 32%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--md-card));
 }
 .nav-btn.nav-btn--like:hover svg.heart {
-  color: #f43f5e;
+  color: var(--md-primary);
   transform: scale(1.12);
 }
 .nav-btn.nav-btn--like:hover .nav-stat-num {
-  color: #e11d48;
+  color: var(--md-primary-deep);
 }
 
-/* 已点过赞：淡玫红点缀，保持与主题一致的轻量质感（不使用整块实心红） */
+/* 已点过赞：主题色点缀，保持与主题一致的轻量质感（不使用整块实心色） */
 .nav-btn.nav-btn--like.is-liked {
-  color: #e11d48;
-  background: color-mix(in srgb, #f43f5e 8%, var(--md-card));
-  border-color: color-mix(in srgb, #f43f5e 26%, transparent);
+  color: var(--md-primary-deep);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--md-card));
+  border-color: color-mix(in srgb, var(--color-primary) 26%, transparent);
   box-shadow: none;
 }
 .nav-btn.nav-btn--like.is-liked svg.heart {
-  color: #f43f5e;
-  fill: #f43f5e;
+  color: var(--md-primary);
+  fill: var(--md-primary);
 }
 .nav-btn.nav-btn--like.is-liked .nav-stat-num {
-  color: #e11d48;
+  color: var(--md-primary-deep);
   font-weight: 600;
 }
 
@@ -1929,7 +1929,7 @@ li.md-leaf > a {
     border-radius: 999px;
     gap: 4px;
     color: var(--md-sub);
-    background: rgba(244, 63, 94, 0.08);
+    background: var(--md-primary-bg);
     border-color: transparent;
     box-shadow: none;
   }
@@ -1944,17 +1944,17 @@ li.md-leaf > a {
     color: inherit;
   }
   .md-mobile-bar-inner .nav-btn.nav-btn--like.is-liked {
-    color: #e11d48;
-    background: rgba(225, 29, 72, 0.12);
+    color: var(--md-primary-deep);
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
     border-color: transparent;
     box-shadow: none;
   }
   .md-mobile-bar-inner .nav-btn.nav-btn--like.is-liked svg.heart {
-    color: #e11d48;
-    fill: #e11d48;
+    color: var(--md-primary);
+    fill: var(--md-primary);
   }
   .md-mobile-bar-inner .nav-btn.nav-btn--like.is-liked .nav-stat-num {
-    color: #e11d48;
+    color: var(--md-primary-deep);
   }
   .md-mobile-bar-inner .md-back-top {
     width: 34px;

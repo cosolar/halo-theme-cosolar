@@ -1146,7 +1146,7 @@
     const bar = buildMdBar();
     const actions = bar?.querySelector<HTMLElement>(".md-mobile-bar-actions");
     if (!bar || !actions) return;
-    [toggleSb, backLink, shareBtn, likeBtn, toggleToc, backTopBtn].forEach((el) => {
+    [backLink, toggleSb, shareBtn, likeBtn, toggleToc, backTopBtn].forEach((el) => {
       if (el) actions.appendChild(el);
     });
     document.body.classList.add("md-mobile-bar-ready");

@@ -927,7 +927,7 @@ a.sb-item:hover,
   transition: fill 0.15s ease;
 }
 .md-like-btn:hover {
-  background: #f43f5e;
+  background: var(--color-primary);
   border-color: transparent;
   transform: scale(1.06);
 }
@@ -938,7 +938,7 @@ a.sb-item:hover,
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
 }
 .md-like-btn.active {
-  background: #f43f5e;
+  background: var(--color-primary);
   border-color: transparent;
 }
 .md-like-btn.active svg {

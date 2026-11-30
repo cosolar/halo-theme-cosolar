@@ -706,25 +706,25 @@
 }
 
 .moment-like:hover {
-  color: #ef4444;
+  color: var(--color-primary);
 }
 
 .moment-like:hover svg {
-  stroke: #ef4444;
+  stroke: var(--color-primary);
 }
 
 /* Liked state */
 .moment-like.liked {
-  color: #ef4444;
+  color: var(--color-primary);
 }
 
 .moment-like.liked svg {
-  fill: #ef4444;
-  stroke: #ef4444;
+  fill: var(--color-primary);
+  stroke: var(--color-primary);
 }
 
 .moment-like.liked .moment-like-count {
-  color: #ef4444;
+  color: var(--color-primary);
 }
 
 .moment-comment:hover {
