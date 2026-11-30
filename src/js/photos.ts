@@ -182,6 +182,63 @@
   }
 
   /* ============================================
+     Mobile Toolbar — 分组筛选面板 / 收起与展开
+     ============================================ */
+  function initPhotoToolbar(): void {
+    const toolbar = document.querySelector<HTMLElement>(".photo-toolbar");
+    if (!toolbar) return;
+    const filterBtn = document.getElementById("photoFilterToggle");
+    const collapseBtn = document.getElementById("photoToolbarCollapse");
+    const panel = toolbar.querySelector<HTMLElement>(".photo-groups");
+
+    function closePanel(): void {
+      if (!panel) return;
+      panel.classList.remove("is-open");
+      filterBtn?.setAttribute("aria-expanded", "false");
+    }
+
+    if (filterBtn && panel) {
+      filterBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const open = panel.classList.toggle("is-open");
+        filterBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      // 选中分组后面板立即收起
+      panel.addEventListener("click", closePanel);
+
+      document.addEventListener("click", function (e) {
+        if (!panel.classList.contains("is-open")) return;
+        if (panel.contains(e.target as Node) || filterBtn.contains(e.target as Node)) return;
+        closePanel();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closePanel();
+      });
+    }
+
+    if (collapseBtn) {
+      const revealBtn = document.getElementById("photoToolbarReveal");
+
+      function setCollapsed(collapsed: boolean): void {
+        closePanel();
+        toolbar!.classList.toggle("is-collapsed", collapsed);
+        revealBtn?.classList.toggle("show", collapsed);
+        collapseBtn!.setAttribute("aria-label", collapsed ? "展开工具栏" : "收起工具栏");
+      }
+
+      collapseBtn.addEventListener("click", function () {
+        setCollapsed(true);
+      });
+
+      revealBtn?.addEventListener("click", function () {
+        setCollapsed(false);
+      });
+    }
+  }
+
+  /* ============================================
      Photo Grid — client-rendered via REST API
      ============================================ */
   interface PhotoItem {
@@ -1045,6 +1102,7 @@
      ============================================ */
   initLightbox();
   initViewToggle();
+  initPhotoToolbar();
   initPhotos();
   initCopyButtons();
   initTagCount();

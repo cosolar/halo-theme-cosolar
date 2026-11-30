@@ -15,11 +15,31 @@
     property="og:url"
     th:content="${site.url + (post?.status?.permalink ?: singlePage?.status?.permalink ?: '')}"
   />
-  <meta
-    property="og:image"
-    th:content="${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo}"
-  />
+  <!-- 分享图必须是完整 http(s) 地址：封面 / logo 常为 /upload/... 相对路径，微信等抓图时会直接丢弃 -->
+  <th:block th:with="ogImageRaw=${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo}">
+    <meta
+      property="og:image"
+      th:if="${ogImageRaw != null and !#strings.isEmpty(ogImageRaw)}"
+      th:content="${#strings.startsWith(ogImageRaw, 'http') ? ogImageRaw : site.url + ogImageRaw}"
+    />
+  </th:block>
   <meta name="twitter:card" content="summary_large_image" />
+  <!-- iOS 添加到主屏图标：优先使用后台 PNG 站点图标，否则回退到主题内置 180×180 图标 -->
+  <th:block
+    th:with="faviconLower=${site.favicon != null ? #strings.toLowerCase(site.favicon) : ''},
+      appleIcon=${site.favicon != null and !#strings.isEmpty(site.favicon)
+      and (#strings.endsWith(faviconLower, '.png')
+        or #strings.endsWith(faviconLower, '.jpg')
+        or #strings.endsWith(faviconLower, '.jpeg'))
+      ? site.favicon : null}"
+  >
+    <link rel="apple-touch-icon" th:if="${appleIcon != null}" th:href="${appleIcon}" />
+    <link
+      rel="apple-touch-icon"
+      th:unless="${appleIcon != null}"
+      th:href="@{/assets/images/apple-touch-icon.png}"
+    />
+  </th:block>
   <!-- 图标库资源加载：Iconify 默认，iconfont 可自定义 CSS -->
   <th:block th:with="iconProvider=${theme.config?.style?.icon_provider ?: 'iconify'}">
     <script

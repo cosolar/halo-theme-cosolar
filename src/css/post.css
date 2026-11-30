@@ -102,6 +102,12 @@
   transform: translateY(0);
 }
 
+/* 收起按钮与移动端展开箭头：仅移动端显示 */
+.action-collapse,
+.post-actions-reveal {
+  display: none;
+}
+
 /* Upvote liked state */
 .action-upvote.liked {
   color: #fff;
@@ -639,53 +645,132 @@
   }
 
   body:has(.post-actions) {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
   .post-layout {
     grid-template-columns: 1fr;
   }
 
-  /* 桌面端左侧浮动操作栏：移动端转为贴底毛玻璃横条 */
+  /* 桌面端左侧浮动操作栏：移动端转为 iPhone 风格悬浮毛玻璃胶囊条 */
   .post-actions {
     position: fixed;
     top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
     transform: none;
     flex-direction: row;
     gap: 0;
     align-items: stretch;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--color-card) 92%, transparent);
-    backdrop-filter: blur(20px) saturate(1.6);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    border: none;
-    border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
-    border-radius: 0;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    padding: 6px 8px;
+    background: color-mix(in srgb, var(--color-bg) 66%, transparent);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 22px;
+    box-shadow:
+      0 10px 30px -12px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
     z-index: 100;
     max-width: none;
   }
 
+  /* 标准属性单独声明，避免构建压缩时只保留 -webkit- 前缀 */
+  @supports (backdrop-filter: blur(1px)) {
+    .post-actions {
+      backdrop-filter: blur(24px) saturate(1.8);
+    }
+  }
+
+  /* 不支持毛玻璃的浏览器回退为高不透明度底色，保证可读性 */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .post-actions {
+      background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    }
+  }
+
+  /* 收起 / 展开：胶囊下滑吸附隐藏，底部保留展开箭头 */
+  .post-actions {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+  }
+
+  .post-actions.is-collapsed {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .post-actions .action-collapse {
+    display: flex;
+  }
+
+  .post-actions .action-collapse svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .post-actions-reveal {
+    position: fixed;
+    left: 50%;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 28px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    backdrop-filter: blur(20px) saturate(1.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.3);
+    color: var(--color-primary);
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+    transition:
+      opacity 0.24s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.3s;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .post-actions-reveal {
+      backdrop-filter: blur(20px) saturate(1.7);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .post-actions-reveal {
+      background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    }
+  }
+
+  .post-actions-reveal.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+    transition:
+      opacity 0.24s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+
+  .post-actions-reveal svg {
+    width: 18px;
+    height: 18px;
+  }
+
   /* 阅读进度条：贴在横条最上方，彩色渐变细条 */
+  /* 移动端不显示彩色阅读进度条（进度百分比仍显示在目录按钮内） */
   .reading-progress {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 1px;
-    width: 0;
-    background: linear-gradient(
-      90deg,
-      var(--color-primary) 0%,
-      var(--color-primary-light) 50%,
-      #f59e0b 100%
-    );
-    border-radius: 0 2px 2px 0;
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary) 50%, transparent);
-    transition: width 0.1s linear;
-    z-index: 101;
+    display: none;
   }
 
   /* 目录按钮百分比文字 */
@@ -739,7 +824,7 @@
   .post-actions .action-share-menu {
     left: 50%;
     right: auto;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     top: auto;
     transform: translateX(-50%) translateY(8px);
     flex-direction: row;

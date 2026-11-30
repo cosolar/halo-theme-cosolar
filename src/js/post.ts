@@ -362,6 +362,25 @@
     });
   }
 
+  // ===== 移动端操作栏收起 / 展开 =====
+  const postActions = document.getElementById("postActions");
+  const actionCollapse = document.getElementById("actionCollapse");
+  const postActionsReveal = document.getElementById("postActionsReveal");
+
+  function setActionsCollapsed(collapsed: boolean): void {
+    postActions?.classList.toggle("is-collapsed", collapsed);
+    postActionsReveal?.classList.toggle("show", collapsed);
+  }
+
+  actionCollapse?.addEventListener("click", function () {
+    document.getElementById("shareMenu")?.classList.remove("show");
+    setActionsCollapsed(true);
+  });
+
+  postActionsReveal?.addEventListener("click", function () {
+    setActionsCollapsed(false);
+  });
+
   // ===== 字数 & 阅读时长（Halo 无原生字段，前端从 .prose 文本计算）=====
   // 中文字符按字计（300 字/分），英文单词按词计（200 词/分），合计折算分钟数
   function fillReadingStats(): void {

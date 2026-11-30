@@ -9,7 +9,7 @@
 
   <div
     class="layout-grid"
-    th:classappend="${theme.config?.moments?.show_sidebar == false ? ' no-sidebar' : ''}"
+    th:classappend="${(theme.config?.moments?.show_sidebar == false ? ' no-sidebar' : '') + footerClass}"
     th:with="
       momentsTitle = ${theme.config?.moments?.moments_title ?: '瞬间'},
       momentsSubtitle = ${theme.config?.moments?.moments_subtitle ?: '记录生活灵感，分享点滴美好'},
@@ -26,10 +26,12 @@
       monthCount = ${allItems != null ? #lists.size(allItems.?[(spec.releaseTime != null and #strings.startsWith(spec.releaseTime, #temporals.format(#temporals.createNow(), 'yyyy-MM'))) or (spec.releaseTime == null and #strings.startsWith(metadata.creationTimestamp, #temporals.format(#temporals.createNow(), 'yyyy-MM')))]) : 0},
       totalUpvote = ${allItems != null ? #aggregates.sum(allItems.![stats != null ? stats.upvote : 0]) : 0},
       totalComment = ${allItems != null ? #aggregates.sum(allItems.![stats != null ? (stats.approvedComment != null ? stats.approvedComment : (stats.totalComment != null ? stats.totalComment : 0)) : 0]) : 0},
-      totalInteract = ${totalUpvote + totalComment}
+      totalInteract = ${totalUpvote + totalComment},
+      footerMode = ${theme.config?.moments?.footer_display ?: 'all'},
+      footerClass = ${((footerMode == 'mobile' or footerMode == 'none') ? 'footer-hide-desktop ' : '') + ((footerMode == 'desktop' or footerMode == 'none') ? 'footer-hide-mobile ' : '')}
     "
   >
-    <div class="content-area">
+    <div class="content-area has-mobile-bar">
       <!-- ===== Plugin Not Installed ===== -->
       <div class="moment-notice" th:if="${!pluginInstalled}">
         <div class="moment-notice-icon">
@@ -145,8 +147,28 @@
         </section>
 
         <!-- ===== Toolbar ===== -->
-        <div class="moments-toolbar">
-          <div class="moment-tags" th:if="${tags != null and not #lists.isEmpty(tags)}">
+        <div class="moments-toolbar mobile-bar" data-mobile-bar>
+          <button
+            type="button"
+            class="mobile-bar-btn"
+            data-mobile-panel="momentsTagPanel"
+            title="选择标签"
+            aria-label="选择标签"
+            aria-expanded="false"
+            th:if="${tags != null and not #lists.isEmpty(tags)}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M20.6 13.4 12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z" />
+              <circle cx="7" cy="7" r="1.6" />
+            </svg>
+          </button>
+
+          <div
+            class="moment-tags mobile-bar-panel"
+            id="momentsTagPanel"
+            th:if="${tags != null and not #lists.isEmpty(tags)}"
+          >
+            <span class="mobile-bar-panel-title">标签</span>
             <a
               class="moment-tag"
               th:href="@{/moments}"
@@ -165,7 +187,6 @@
             </a>
           </div>
 
-          <div class="moments-toolbar-actions" th:if="${#lists.isEmpty(tags)}"></div>
           <div class="moments-toolbar-actions" th:unless="${#lists.isEmpty(tags)}">
             <div class="moment-sort">
               <a
@@ -194,7 +215,25 @@
               <span>发布瞬间</span>
             </a>
           </div>
+
+          <button
+            type="button"
+            class="mobile-bar-btn"
+            data-mobile-collapse
+            title="收起"
+            aria-label="收起工具栏"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9.5 12 15.5 18 9.5" />
+            </svg>
+          </button>
         </div>
+
+        <button type="button" class="mobile-bar-reveal" title="展开工具栏" aria-label="展开工具栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 15 12 9 18 15" />
+          </svg>
+        </button>
 
         <!-- ===== Moments Feed ===== -->
         <div class="moment-feed" id="momentGrid" th:if="${hasMoments}">

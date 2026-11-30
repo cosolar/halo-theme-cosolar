@@ -105,10 +105,34 @@ function initCategoryFilter(cards: LinkCard[]) {
       categorySelect.value = filter;
     }
 
+    // 同步移动端分类面板的高亮
+    document.querySelectorAll<HTMLElement>(".links-filter-cat").forEach((el) => {
+      el.classList.toggle("active", (el.dataset.filter || "all") === filter);
+    });
+
     applyFilter(filter, cards);
     updateToolbarTitle(filter);
     syncSortUI("default");
   };
+
+  // 移动端分类面板：复用侧栏分类按钮的筛选逻辑
+  document.querySelectorAll<HTMLButtonElement>(".links-filter-cat").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter || "all";
+      const source = categoryList?.querySelector<HTMLButtonElement>(
+        `.links-category-item[data-filter="${CSS.escape(filter)}"]`,
+      );
+      if (source) {
+        source.click();
+      } else {
+        setActiveFilter(filter);
+      }
+      document.getElementById("linksFilterPanel")?.classList.remove("is-open");
+      document
+        .querySelector<HTMLElement>('[data-mobile-panel="linksFilterPanel"]')
+        ?.setAttribute("aria-expanded", "false");
+    });
+  });
 
   categoryList?.querySelectorAll<HTMLButtonElement>(".links-category-item").forEach((btn) => {
     btn.addEventListener("click", () => {

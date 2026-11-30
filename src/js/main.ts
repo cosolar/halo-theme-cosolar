@@ -456,6 +456,74 @@ import "../css/main.css";
 
   initDynamicBackground();
 
+  // ===== 移动端悬浮工具栏（弹出面板 / 收起展开） =====
+  function initMobileBars(): void {
+    const bars = document.querySelectorAll<HTMLElement>("[data-mobile-bar]");
+    if (!bars.length) return;
+
+    bars.forEach(function (bar) {
+      const panels = Array.from(bar.querySelectorAll<HTMLElement>(".mobile-bar-panel"));
+      const triggers = Array.from(bar.querySelectorAll<HTMLButtonElement>("[data-mobile-panel]"));
+      const reveal =
+        bar.parentElement?.querySelector<HTMLButtonElement>(".mobile-bar-reveal") ?? null;
+
+      function closePanels(except?: HTMLElement | null): void {
+        triggers.forEach(function (btn) {
+          if (except && btn.dataset.mobilePanel === except.id) return;
+          btn.setAttribute("aria-expanded", "false");
+        });
+        panels.forEach(function (panel) {
+          if (panel !== except) panel.classList.remove("is-open");
+        });
+      }
+
+      triggers.forEach(function (btn) {
+        const targetId = btn.dataset.mobilePanel || "";
+        const panel = document.getElementById(targetId);
+        if (!panel) return;
+
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const open = !panel.classList.contains("is-open");
+          closePanels(open ? panel : null);
+          panel.classList.toggle("is-open", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) panel.querySelector<HTMLInputElement>("input")?.focus();
+        });
+      });
+
+      bar
+        .querySelector<HTMLButtonElement>("[data-mobile-collapse]")
+        ?.addEventListener("click", function () {
+          closePanels();
+          bar.classList.add("is-collapsed");
+          reveal?.classList.add("show");
+        });
+
+      reveal?.addEventListener("click", function () {
+        bar.classList.remove("is-collapsed");
+        reveal.classList.remove("show");
+      });
+
+      document.addEventListener("click", function (e) {
+        if (bar.contains(e.target as Node)) return;
+        if (
+          panels.some(function (panel) {
+            return panel.classList.contains("is-open");
+          })
+        ) {
+          closePanels();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closePanels();
+      });
+    });
+  }
+
+  initMobileBars();
+
   // ===== 页脚订阅：功能待开发提示气泡 =====
   (function initSubscribeTip(): void {
     const form = document.querySelector(".footer-subscribe-form") as HTMLFormElement | null;

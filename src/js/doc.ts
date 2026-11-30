@@ -125,8 +125,12 @@
   /* ===== 阅读位置记忆（按知识库 + 文档分别保存，刷新后还原） ===== */
   const scrollKey = (slug: string): string => "minims:doc-scroll:" + kbSlugFromUrl() + "/" + slug;
   let scrollSaveTimer = 0;
+  /* 阅读位置还原的会话令牌：切换文档时作废上一轮仍在进行的还原循环 */
+  let restoreToken = 0;
+  /* 切换文档期间暂停自动保存，避免程序化滚动把 0 写进上一篇文档 */
+  let suppressScrollSave = false;
   const saveScrollPos = (): void => {
-    if (!mainEl) return;
+    if (!mainEl || suppressScrollSave) return;
     const slug =
       mainEl.getAttribute("data-doc-slug") || new URL(location.href).searchParams.get("ds") || "";
     if (!slug) return;
@@ -148,6 +152,7 @@
 
   function restoreScrollPos(slug: string): void {
     if (!mainEl) return;
+    const token = ++restoreToken;
     let saved = 0;
     try {
       saved = Number(localStorage.getItem(scrollKey(slug))) || 0;
@@ -170,7 +175,7 @@
     events.forEach((name) => window.addEventListener(name, abort, { passive: true }));
     const cleanup = (): void => events.forEach((name) => window.removeEventListener(name, abort));
     const apply = (): void => {
-      if (aborted) {
+      if (aborted || token !== restoreToken) {
         cleanup();
         return;
       }
@@ -478,15 +483,90 @@
 
   /* ===== 分享 / 书签 ===== */
   const shareBtn = document.getElementById("md-share");
+  let shareSheetEl: HTMLElement | null = null;
+  let shareTargetUrl = "";
+
+  function closeShareSheet(): void {
+    shareSheetEl?.classList.remove("is-open");
+    document.body.style.overflow = "";
+  }
+
+  function openShareSheet(url: string): void {
+    shareTargetUrl = url;
+    if (!shareSheetEl) {
+      const el = document.createElement("div");
+      el.className = "md-share-sheet";
+      el.innerHTML =
+        '<div class="md-share-sheet-backdrop" data-share-close></div>' +
+        '<div class="md-share-panel" role="dialog" aria-modal="true" aria-label="分享到">' +
+        '<div class="md-share-title">分享到</div>' +
+        '<div class="md-share-grid">' +
+        '<button type="button" class="md-share-item" data-share="wechat"><span class="md-share-ic md-share-ic--wechat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 4C5.8 4 3 6.3 3 9.2c0 1.6.9 3.1 2.3 4.1l-.6 1.9 2.2-1.1c.5.1 1 .2 1.5.2h.4c-.1-.4-.2-.8-.2-1.2 0-2.5 2.4-4.6 5.4-4.6h.4C14 6 12 4 9.4 4Zm-2 2.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Zm4 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z"/><path d="M21 13.4c0-2.2-2.2-4-5-4s-5 1.8-5 4 2.2 4 5 4c.5 0 1-.1 1.5-.2l1.8.9-.5-1.6c1.3-.7 2.2-1.9 2.2-3.1Zm-6.6-1.1a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Zm3.2 0a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Z"/></svg></span><span class="md-share-label">微信</span></button>' +
+        '<button type="button" class="md-share-item" data-share="weibo"><span class="md-share-ic md-share-ic--weibo"><span class="md-share-glyph">微</span></span><span class="md-share-label">微博</span></button>' +
+        '<button type="button" class="md-share-item" data-share="qq"><span class="md-share-ic md-share-ic--qq"><span class="md-share-glyph">QQ</span></span><span class="md-share-label">QQ</span></button>' +
+        '<button type="button" class="md-share-item" data-share="copy"><span class="md-share-ic md-share-ic--copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></span><span class="md-share-label">复制链接</span></button>' +
+        "</div>" +
+        '<button type="button" class="md-share-cancel" data-share-close>取消</button>' +
+        "</div>";
+      document.body.appendChild(el);
+      shareSheetEl = el;
+      el.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest("[data-share-close]")) {
+          closeShareSheet();
+          return;
+        }
+        const item = target.closest<HTMLElement>("[data-share]");
+        if (!item) return;
+        const kind = item.dataset.share;
+        const url = shareTargetUrl;
+        const title = document.title || "知识库";
+        closeShareSheet();
+        if (kind === "wechat") {
+          copyText(url);
+          toast("链接已复制，打开微信粘贴即可分享");
+        } else if (kind === "weibo") {
+          window.open(
+            "https://service.weibo.com/share/share.php?url=" +
+              encodeURIComponent(url) +
+              "&title=" +
+              encodeURIComponent(title),
+            "_blank",
+            "noopener",
+          );
+        } else if (kind === "qq") {
+          window.open(
+            "https://connect.qq.com/widget/shareqq/index.html?url=" +
+              encodeURIComponent(url) +
+              "&title=" +
+              encodeURIComponent(title),
+            "_blank",
+            "noopener",
+          );
+        } else if (kind === "copy") {
+          copyText(url);
+          toast("链接已复制");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && shareSheetEl?.classList.contains("is-open")) closeShareSheet();
+      });
+    }
+    shareSheetEl.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
   shareBtn?.addEventListener("click", () => {
-    /* 知识库开启了外链分享时，直接跳转分享页；否则复制当前链接 */
-    const shareUrl = shareBtn.getAttribute("data-share-url") || "";
-    if (shareUrl) {
-      window.location.assign(shareUrl);
+    /* 移动端浏览器普遍没有系统分享能力，直接复制链接；桌面端弹出分享面板 */
+    const rawShareUrl = shareBtn.getAttribute("data-share-url") || "";
+    /* 后端返回的是站内相对路径，复制/分享前补全为绝对地址 */
+    const targetUrl = rawShareUrl ? new URL(rawShareUrl, location.href).href : location.href;
+    if (window.matchMedia("(max-width: 860px)").matches) {
+      copyText(targetUrl);
+      toast("链接已复制");
       return;
     }
-    copyText(location.href);
-    toast("链接已复制");
+    openShareSheet(targetUrl);
   });
   const bookmarkBtn = document.getElementById("md-bookmark");
   bookmarkBtn?.addEventListener("click", () => {
@@ -807,6 +887,12 @@
   async function switchDoc(slug: string, link: HTMLElement): Promise<void> {
     const curKb = kbSlugFromUrl();
     if (!curKb || !slug) return;
+    /* 先把上一篇的阅读位置落盘：避免滚动防抖定时器在切换后把旧位置记到新文档上 */
+    window.clearTimeout(scrollSaveTimer);
+    saveScrollPos();
+    suppressScrollSave = true;
+    restoreToken += 1;
+    if (mainEl) mainEl.scrollTop = 0;
     const docName = link.getAttribute("data-name") || ""; // metadata.name(UUID)，Console API 定位文档用
     type DocMeta = {
       raw?: unknown;
@@ -879,6 +965,12 @@
       const root = document.getElementById("md-route")?.getAttribute("data-root") || "";
       const title = typeof spec.title === "string" ? spec.title : "";
       document.title = title ? title + " - " + root : "知识库阅读";
+      /* 同步顶栏文档标题（移动端）与底部路由标题 */
+      const crumbEl = document.querySelector<HTMLElement>(".md-doc-crumb");
+      if (crumbEl) crumbEl.textContent = title;
+      const routeEl = document.getElementById("md-route");
+      const routeLast = routeEl?.lastElementChild;
+      if (routeLast instanceof HTMLElement) routeLast.textContent = title;
 
       /* 地址栏更新：统一使用 ?ds=，并清理历史 ?docSlug= */
       const u = new URL(location.href);
@@ -892,13 +984,18 @@
       window.dispatchEvent(new Event("pjax:complete"));
 
       /* 还原该文档上次的阅读位置（新文档则回到顶部） */
+      window.clearTimeout(scrollSaveTimer);
       restoreScrollPos(slug);
+      suppressScrollSave = false;
 
       /* 移动端切文后自动收起目录抽屉 */
       if (window.matchMedia("(max-width: 860px)").matches) setDrawer(null);
     } catch (err) {
       console.error("[doc] switch doc failed", err);
       toast("切换失败，请重试");
+    } finally {
+      /* 任何分支结束后都恢复自动保存 */
+      suppressScrollSave = false;
     }
   }
 
@@ -1005,6 +1102,59 @@
     if (e.key === "Escape" && drawerKind()) setDrawer(null);
   });
 
+  /* ===== 移动端：把顶栏操作收进底部悬浮栏（桌面端保持原样） ===== */
+  const kbAppEl = document.querySelector<HTMLElement>(".kb-app");
+  const topbarTrails = document.querySelector<HTMLElement>(".md-topbar .nav-trails");
+  const topbarStats = document.querySelector<HTMLElement>(".md-topbar .nav-stats");
+  const backLink = topbarStats?.querySelector<HTMLElement>(".nav-btn--kb") ?? null;
+  const backTopBtn = document.getElementById("md-back-top");
+  const backTopHome = backTopBtn?.parentElement ?? null;
+  const trailsOrder = topbarTrails ? Array.from(topbarTrails.children) : [];
+  const statsOrder = topbarStats ? Array.from(topbarStats.children) : [];
+  const mdMq = window.matchMedia("(max-width: 860px)");
+  let mdBar: HTMLElement | null = null;
+
+  function buildMdBar(): HTMLElement | null {
+    if (!kbAppEl) return null;
+    if (mdBar) return mdBar;
+    mdBar = document.createElement("div");
+    mdBar.className = "md-mobile-bar";
+    mdBar.innerHTML =
+      '<div class="md-mobile-bar-inner">' +
+      '<div class="md-mobile-bar-actions"></div>' +
+      '<button type="button" class="md-mobile-bar-collapse" title="收起工具栏" aria-label="收起工具栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9.5 12 15.5 18 9.5"></polyline></svg></button>' +
+      "</div>" +
+      '<button type="button" class="md-mobile-bar-reveal" title="显示工具栏" aria-label="显示工具栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"></polyline></svg></button>';
+    kbAppEl.appendChild(mdBar);
+    mdBar
+      .querySelector(".md-mobile-bar-collapse")
+      ?.addEventListener("click", () => mdBar?.classList.add("is-collapsed"));
+    mdBar
+      .querySelector(".md-mobile-bar-reveal")
+      ?.addEventListener("click", () => mdBar?.classList.remove("is-collapsed"));
+    return mdBar;
+  }
+
+  function applyMdBar(): void {
+    if (!mdMq.matches) {
+      document.body.classList.remove("md-mobile-bar-ready");
+      if (topbarTrails) trailsOrder.forEach((el) => topbarTrails.appendChild(el));
+      if (topbarStats) statsOrder.forEach((el) => topbarStats.appendChild(el));
+      if (backTopHome && backTopBtn) backTopHome.appendChild(backTopBtn);
+      return;
+    }
+    const bar = buildMdBar();
+    const actions = bar?.querySelector<HTMLElement>(".md-mobile-bar-actions");
+    if (!bar || !actions) return;
+    [toggleSb, backLink, shareBtn, likeBtn, toggleToc, backTopBtn].forEach((el) => {
+      if (el) actions.appendChild(el);
+    });
+    document.body.classList.add("md-mobile-bar-ready");
+  }
+
+  applyMdBar();
+  mdMq.addEventListener("change", applyMdBar);
+
   /* 大纲抽屉里点击条目跳转后自动收起 */
   const tocListEl = document.getElementById("md-toc-list");
   tocListEl?.addEventListener("click", (e) => {
@@ -1055,6 +1205,10 @@
     const pointers = new Map<number, { x: number; y: number }>();
     let pinchDist = 0;
     let pinchScale = 1;
+    /* 移动端：下滑关闭与双击放大 */
+    let swipeDy = 0;
+    let lastTap = 0;
+    let pinched = false;
 
     /* 当前灯箱中的 SVG：按目标像素尺寸矢量重绘。
        若只对容器做 scale 变换，浏览器会把矢量内容按初始分辨率栅格化后拉伸，放大会糊 */
@@ -1091,6 +1245,8 @@
 
     function show(): void {
       resetView();
+      swipeDy = 0;
+      lastTap = 0;
       viewer.classList.add("open");
       document.body.style.overflow = "hidden";
     }
@@ -1205,6 +1361,8 @@
     );
 
     viewer.addEventListener("dblclick", (e) => {
+      /* 移动端改用自定义双击放大（原生 dblclick 有 300ms 延迟且常被触摸抑制） */
+      if (window.matchMedia("(max-width: 860px)").matches) return;
       e.preventDefault();
       resetView();
     });
@@ -1231,11 +1389,14 @@
       if (pointers.size === 1) {
         dragging = true;
         moved = false;
+        pinched = false;
+        swipeDy = 0;
         startX = e.clientX;
         startY = e.clientY;
         startTX = x;
         startTY = y;
       } else if (pointers.size === 2) {
+        pinched = true;
         dragging = false;
         const [a, b] = Array.from(pointers.values());
         pinchDist = dist(a, b);
@@ -1266,14 +1427,49 @@
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      swipeDy = dy;
       x = startTX + dx;
       y = startTY + dy;
       applyTransform();
     });
     const releasePointer = (e: PointerEvent): void => {
+      const wasSingle = pointers.size === 1;
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinchDist = 0;
-      if (pointers.size === 0) dragging = false;
+      if (pointers.size > 0 || !wasSingle) return;
+      dragging = false;
+      /* 双指缩放收尾不再触发下滑关闭 / 双击逻辑 */
+      if (pinched) {
+        pinched = false;
+        return;
+      }
+      const isMobile = window.matchMedia("(max-width: 860px)").matches;
+      /* 移动端：未放大时向下拖动超过 90px 直接关闭 */
+      if (isMobile && scale <= 1.02 && swipeDy > 90 && Math.abs(x) < 60) {
+        close();
+        return;
+      }
+      /* 原始比例下拖动后归位，避免图片停在偏移位置 */
+      if (scale <= 1.02 && (x !== 0 || y !== 0)) {
+        x = 0;
+        y = 0;
+        applyTransform();
+      }
+      /* 移动端双击放大 / 复位 */
+      if (isMobile && !moved) {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          lastTap = 0;
+          if (scale > 1.05) {
+            resetView();
+          } else {
+            const rect = viewer.getBoundingClientRect();
+            zoomBy(2, e.clientX - rect.left, e.clientY - rect.top);
+          }
+        } else {
+          lastTap = now;
+        }
+      }
     };
     viewer.addEventListener("pointerup", releasePointer);
     viewer.addEventListener("pointercancel", releasePointer);

@@ -4,8 +4,15 @@
     <script type="module" src="./js/links.ts"></script>
   </template>
 
-  <div class="layout-grid no-sidebar cosolar-links-page">
-    <div class="content-area">
+  <div
+    class="layout-grid no-sidebar cosolar-links-page"
+    th:with="
+      footerMode = ${theme.config?.links?.footer_display ?: 'all'},
+      footerClass = ${((footerMode == 'mobile' or footerMode == 'none') ? 'footer-hide-desktop ' : '') + ((footerMode == 'desktop' or footerMode == 'none') ? 'footer-hide-mobile ' : '')}
+    "
+    th:classappend="${footerClass}"
+  >
+    <div class="content-area has-mobile-bar">
       <section
         class="links-page-header"
         th:if="${theme.config?.links?.show_hero != false}"
@@ -229,13 +236,39 @@
           </aside>
 
           <div class="links-content">
-            <div class="links-toolbar">
+            <div class="links-toolbar mobile-bar" data-mobile-bar>
+              <button
+                type="button"
+                class="mobile-bar-btn"
+                data-mobile-panel="linksFilterPanel"
+                title="分类与排序"
+                aria-label="分类与排序"
+                aria-expanded="false"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M3.5 5h17l-6.8 7.9V19l-3.4 1.6v-7.7L3.5 5Z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="mobile-bar-btn"
+                data-mobile-panel="linksSearchPanel"
+                title="搜索资源"
+                aria-label="搜索资源"
+                aria-expanded="false"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+              </button>
+
               <div class="links-toolbar-title">
                 <h2 id="currentCategoryTitle">全部友链</h2>
                 <p id="currentCategoryDesc">精心筛选的优质资源集合，持续更新中...</p>
               </div>
               <div class="links-toolbar-actions">
-                <div class="links-search">
+                <div class="links-search" id="linksSearchPanel">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="8" />
                     <path d="M21 21l-4.35-4.35" />
@@ -248,24 +281,45 @@
                     aria-label="搜索资源"
                   />
                 </div>
-                <div class="links-sort" id="linksSort">
-                  <button
-                    type="button"
-                    class="links-sort-btn active"
-                    data-sort="default"
-                    data-mobile-label="默认"
-                  >
-                    默认排序
-                  </button>
-                  <button
-                    type="button"
-                    class="links-sort-btn"
-                    data-sort="newest"
-                    data-mobile-label="最新"
-                  >
-                    最新收录
-                  </button>
+
+                <div class="mobile-bar-panel links-filter-panel" id="linksFilterPanel">
+                  <span class="mobile-bar-panel-title">分类</span>
+                  <div class="links-filter-categories">
+                    <button type="button" class="links-filter-cat active" data-filter="all">
+                      全部友链
+                    </button>
+                    <button
+                      type="button"
+                      class="links-filter-cat"
+                      th:each="group : ${linkFinder.groupBy()}"
+                      th:data-filter="${group.metadata.name}"
+                    >
+                      <span th:text="${group.spec.displayName} ?: '未分组'">未分组</span>
+                      <small th:text="${#lists.size(group.links)}">0</small>
+                    </button>
+                  </div>
+
+                  <span class="mobile-bar-panel-title">排序</span>
+                  <div class="links-sort" id="linksSort">
+                    <button
+                      type="button"
+                      class="links-sort-btn active"
+                      data-sort="default"
+                      data-mobile-label="默认"
+                    >
+                      默认排序
+                    </button>
+                    <button
+                      type="button"
+                      class="links-sort-btn"
+                      data-sort="newest"
+                      data-mobile-label="最新"
+                    >
+                      最新收录
+                    </button>
+                  </div>
                 </div>
+
                 <div class="links-view-toggle" id="linksViewToggle">
                   <button
                     type="button"
@@ -295,8 +349,30 @@
                     </svg>
                   </button>
                 </div>
+                <button
+                  type="button"
+                  class="mobile-bar-btn"
+                  data-mobile-collapse
+                  title="收起"
+                  aria-label="收起工具栏"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9.5 12 15.5 18 9.5" />
+                  </svg>
+                </button>
               </div>
             </div>
+
+            <button
+              type="button"
+              class="mobile-bar-reveal"
+              title="展开工具栏"
+              aria-label="展开工具栏"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 15 12 9 18 15" />
+              </svg>
+            </button>
 
             <div class="links-search-empty" id="linksSearchEmpty" style="display: none">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -7,7 +7,7 @@
 
   <div
     class="layout-grid"
-    th:classappend="${showSidebar ? '' : 'no-sidebar'}"
+    th:classappend="${(showSidebar ? '' : 'no-sidebar ') + footerClass}"
     th:with="
       photosTitle = ${theme.config?.photos?.photos_title ?: '图库'},
       photosSubtitle = ${theme.config?.photos?.photos_subtitle ?: '记录光影瞬间，收藏每一份美好'},
@@ -27,7 +27,9 @@
       currentCount = ${photos != null and photos.items != null ? #lists.size(photos.items) : 0},
       hasPhotos = ${photos != null and photos.items != null and not #lists.isEmpty(photos.items)},
       hasGroups = ${groups != null and not #lists.isEmpty(groups)},
-      isLoggedIn = ${#authentication != null and #authentication.name != null and !#strings.equals(#authentication.name, 'anonymousUser')}
+      isLoggedIn = ${#authentication != null and #authentication.name != null and !#strings.equals(#authentication.name, 'anonymousUser')},
+      footerMode = ${theme.config?.photos?.footer_display ?: 'all'},
+      footerClass = ${((footerMode == 'mobile' or footerMode == 'none') ? 'footer-hide-desktop ' : '') + ((footerMode == 'desktop' or footerMode == 'none') ? 'footer-hide-mobile ' : '')}
     "
   >
     <div class="content-area">
@@ -123,6 +125,20 @@
 
         <!-- ===== Toolbar ===== -->
         <div class="photo-toolbar">
+          <button
+            type="button"
+            class="photo-filter-toggle"
+            id="photoFilterToggle"
+            title="选择分组"
+            aria-label="选择分组"
+            aria-expanded="false"
+            th:if="${hasGroups}"
+            th:classappend="${(activeGroup != null) or isUngrouped} ? 'is-filtering'"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3.5 5h17l-6.8 7.9V19l-3.4 1.6v-7.7L3.5 5Z" />
+            </svg>
+          </button>
           <div class="photo-groups" th:if="${hasGroups}">
             <a
               class="photo-group"
@@ -167,19 +183,18 @@
                 data-view="masonry"
                 title="瀑布流"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="9" rx="1" />
-                  <rect x="14" y="3" width="7" height="5" rx="1" />
-                  <rect x="14" y="12" width="7" height="9" rx="1" />
-                  <rect x="3" y="16" width="7" height="5" rx="1" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3.5" y="4" width="7" height="16" rx="2.5" />
+                  <rect x="13.5" y="4" width="7" height="7" rx="2.5" />
+                  <rect x="13.5" y="13" width="7" height="7" rx="2.5" />
                 </svg>
               </button>
               <button type="button" class="photo-view-btn" data-view="grid" title="网格">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="3" width="7" height="7" rx="1" />
-                  <rect x="3" y="14" width="7" height="7" rx="1" />
-                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
+                  <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
+                  <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
+                  <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" />
                 </svg>
               </button>
             </div>
@@ -190,10 +205,10 @@
                 id="photoUploadBtn"
                 title="上传照片"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M12 16V4" />
+                  <path d="M7.5 8.5 12 4l4.5 4.5" />
+                  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
                 </svg>
                 <span>上传照片</span>
               </button>
@@ -203,11 +218,11 @@
                 id="photoDeleteToggle"
                 title="批量删除"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path
-                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-                  />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M4 7h16" />
+                  <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+                  <path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12" />
+                  <path d="M10 11v6M14 11v6" />
                 </svg>
                 <span>删除</span>
               </button>
@@ -219,8 +234,32 @@
                 hidden
               />
             </th:block>
+            <button
+              type="button"
+              class="photo-toolbar-collapse"
+              id="photoToolbarCollapse"
+              title="收起"
+              aria-label="收起工具栏"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9.5 12 15.5 18 9.5" />
+              </svg>
+            </button>
           </div>
         </div>
+
+        <!-- 移动端：工具栏收起后，底部保留的展开箭头 -->
+        <button
+          type="button"
+          class="photo-toolbar-reveal"
+          id="photoToolbarReveal"
+          title="展开工具栏"
+          aria-label="展开工具栏"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 15 12 9 18 15" />
+          </svg>
+        </button>
 
         <!-- ===== Photo Grid (client-rendered via REST API) ===== -->
         <div

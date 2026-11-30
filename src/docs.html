@@ -317,32 +317,34 @@
                                ${kb.spec?.slug != null and !kb.spec.slug.isEmpty()
                                  ? kb.spec.slug : kb.metadata.name}}"
                   >
-                    <div
-                      class="md-cover"
-                      th:if="${kb.spec?.cover != null and !kb.spec.cover.isEmpty()}"
-                    >
-                      <div class="img-inner">
-                        <img th:src="${kb.spec.cover}" alt="" loading="lazy" />
+                    <th:block th:if="${theme.config?.docs?.show_cover ?: true}">
+                      <div
+                        class="md-cover"
+                        th:if="${kb.spec?.cover != null and !kb.spec.cover.isEmpty()}"
+                      >
+                        <div class="img-inner">
+                          <img th:src="${kb.spec.cover}" alt="" loading="lazy" />
+                        </div>
                       </div>
-                    </div>
-                    <div
-                      class="md-cover md-cover-static"
-                      th:unless="${kb.spec?.cover != null and !kb.spec.cover.isEmpty()}"
-                    >
-                      <span class="md-cover-static-bg" aria-hidden="true"></span>
-                      <div class="img-inner">
-                        <span
-                          class="fallback-mark"
-                          th:text="${!#strings.isEmpty(kb.spec?.displayName) ? #strings.substring(kb.spec.displayName, 0, 1) : '库'}"
-                          >库</span
-                        >
+                      <div
+                        class="md-cover md-cover-static"
+                        th:unless="${kb.spec?.cover != null and !kb.spec.cover.isEmpty()}"
+                      >
+                        <span class="md-cover-static-bg" aria-hidden="true"></span>
+                        <div class="img-inner">
+                          <span
+                            class="fallback-mark"
+                            th:text="${!#strings.isEmpty(kb.spec?.displayName) ? #strings.substring(kb.spec.displayName, 0, 1) : '库'}"
+                            >库</span
+                          >
+                        </div>
                       </div>
-                    </div>
-                    <span
-                      class="md-cover-chip"
-                      th:if="${kb.spec?.tags != null and !kb.spec.tags.isEmpty()}"
-                      th:text="${kb.spec.tags[0]}"
-                    ></span>
+                      <span
+                        class="md-cover-chip"
+                        th:if="${kb.spec?.tags != null and !kb.spec.tags.isEmpty()}"
+                        th:text="${kb.spec.tags[0]}"
+                      ></span>
+                    </th:block>
                     <span
                       class="md-like-btn"
                       role="button"

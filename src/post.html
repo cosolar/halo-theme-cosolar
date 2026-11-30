@@ -84,7 +84,29 @@
           <polyline points="5 12 12 5 19 12" />
         </svg>
       </button>
+      <button
+        class="action-btn action-collapse"
+        id="actionCollapse"
+        title="收起操作栏"
+        aria-label="收起操作栏"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
     </aside>
+
+    <!-- 移动端：操作栏收起后，底部保留的展开箭头 -->
+    <button
+      class="post-actions-reveal"
+      id="postActionsReveal"
+      title="展开操作栏"
+      aria-label="展开操作栏"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 15 12 9 18 15" />
+      </svg>
+    </button>
 
     <div
       class="content-area"
@@ -96,7 +118,10 @@
         th:with="builtinCover = @{/assets/images/default_post_cover.png}, coverUrl = ${post.spec.cover != null and !#strings.isEmpty(post.spec.cover) ? post.spec.cover : (theme.config?.post?.default_post_cover != null and !#strings.isEmpty(theme.config.post.default_post_cover) ? theme.config.post.default_post_cover : builtinCover)}"
       >
         <!-- Cover -->
-        <div class="article-detail-cover" th:if="${coverUrl != null}">
+        <div
+          class="article-detail-cover"
+          th:if="${coverUrl != null and (theme.config?.post?.show_post_cover ?: true)}"
+        >
           <img th:src="${coverUrl}" alt="" />
         </div>
 

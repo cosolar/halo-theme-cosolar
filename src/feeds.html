@@ -9,6 +9,7 @@
 
   <div
     class="layout-grid no-sidebar"
+    th:classappend="${footerClass}"
     th:with="
       feedsTitle = ${theme.config?.feeds?.feeds_title ?: 'RSS 资讯'},
       feedsSubtitle = ${theme.config?.feeds?.feeds_subtitle ?: '聚合优质信息源，掌握技术前沿动态'},
@@ -26,10 +27,12 @@
       totalRssItems = ${feedGroups != null ? #aggregates.sum(feedGroups.![#aggregates.sum((links ?: {}).![status?.rss?.itemCount ?: 0])]) : 0},
       totalRssFeeds = ${feedGroups != null ? #aggregates.sum(feedGroups.![#aggregates.sum((links ?: {}).![#lists.size(status?.rss?.feeds ?: {})])]) : 0},
       pageUrl = ${singlePage?.status?.permalink},
-      hasFeeds = ${feedResult?.items != null and not #lists.isEmpty(feedResult.items)}
+      hasFeeds = ${feedResult?.items != null and not #lists.isEmpty(feedResult.items)},
+      footerMode = ${theme.config?.feeds?.footer_display ?: 'all'},
+      footerClass = ${((footerMode == 'mobile' or footerMode == 'none') ? 'footer-hide-desktop ' : '') + ((footerMode == 'desktop' or footerMode == 'none') ? 'footer-hide-mobile ' : '')}
     "
   >
-    <div class="content-area">
+    <div class="content-area has-mobile-bar">
       <!-- ===== Plugin Not Installed ===== -->
       <div class="feed-notice" th:if="${linkFeedFinder == null}">
         <div class="feed-notice-icon">
@@ -96,8 +99,22 @@
         <!-- ===== Three-Column Feed Layout ===== -->
         <div class="feed-layout">
           <!-- ===== Left: Channel Navigation ===== -->
-          <aside class="feed-sidebar feed-sidebar--left">
+          <aside class="feed-sidebar feed-sidebar--left mobile-bar" data-mobile-bar>
             <div class="feed-sidebar-inner">
+              <button
+                type="button"
+                class="mobile-bar-btn"
+                data-mobile-panel="feedsChannelPanel"
+                title="选择频道"
+                aria-label="选择频道"
+                aria-expanded="false"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M4 6.5h16" />
+                  <path d="M4 12h11" />
+                  <path d="M4 17.5h7" />
+                </svg>
+              </button>
               <h3 class="feed-sidebar-title">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="8" y1="6" x2="21" y2="6" />
@@ -109,7 +126,8 @@
                 </svg>
                 我的频道
               </h3>
-              <nav class="feed-channel-list">
+              <nav class="feed-channel-list mobile-bar-panel" id="feedsChannelPanel">
+                <span class="mobile-bar-panel-title">频道</span>
                 <a
                   th:href="@{${pageUrl}}"
                   th:classappend="${selectedLink == null and selectedGroup == null} ? 'active'"
@@ -137,8 +155,30 @@
                 </svg>
                 <span>管理订阅源</span>
               </a>
+              <button
+                type="button"
+                class="mobile-bar-btn"
+                data-mobile-collapse
+                title="收起"
+                aria-label="收起工具栏"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9.5 12 15.5 18 9.5" />
+                </svg>
+              </button>
             </div>
           </aside>
+
+          <button
+            type="button"
+            class="mobile-bar-reveal"
+            title="展开工具栏"
+            aria-label="展开工具栏"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 15 12 9 18 15" />
+            </svg>
+          </button>
 
           <!-- ===== Center: Feed List ===== -->
           <div class="feed-main">

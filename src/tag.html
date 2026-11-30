@@ -95,7 +95,13 @@
         <h2 class="section-title">文章列表</h2>
       </div>
 
-      <div class="article-list" th:if="${not #lists.isEmpty(posts.items)}">
+      <div
+        class="article-list"
+        th:with="listCover=${theme.config?.post?.display?.list_view_cover ?: 'all'},
+          cardCover=${theme.config?.post?.display?.card_view_cover ?: 'all'}"
+        th:classappend="${' cover-list-' + listCover + ' cover-card-' + cardCover}"
+        th:if="${not #lists.isEmpty(posts.items)}"
+      >
         <th:block th:each="post : ${posts.items}">
           <article class="article-card">
             <a

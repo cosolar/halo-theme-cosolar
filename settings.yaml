@@ -325,6 +325,11 @@ spec:
           value: true
           help: 在文章详情页顶部显示文章标题（H1）。关闭后仅展示封面、元信息与正文，标题不单独显示
         - $formkit: switch
+          name: show_post_cover
+          label: 显示文章封面
+          value: true
+          help: 在文章详情页顶部显示封面大图（含文章封面与「文章缺省封面图」）；关闭后直接从标题与正文开始
+        - $formkit: switch
           name: toc_show_h1
           label: 右侧目录显示 H1 级标题
           value: false
@@ -347,6 +352,38 @@ spec:
           label: 文章缺省封面图
           value: ""
           help: 文章未设置封面图时默认显示的图片，建议 16:9 横图；留空则显示代码图标占位符
+        - $formkit: group
+          name: display
+          label: 列表封面显示
+          children:
+            - $formkit: select
+              name: list_view_cover
+              label: 列表视图封面
+              value: all
+              options:
+                - label: 桌面端和移动端都显示
+                  value: all
+                - label: 仅桌面端显示
+                  value: desktop
+                - label: 仅移动端显示
+                  value: mobile
+                - label: 桌面端和移动端都不显示
+                  value: none
+              help: 列表视图为「左缩略图 + 右文字」的横向卡片；桌面端为 >768px，移动端为 ≤768px；仅作用于首页、分类页、标签页列表
+            - $formkit: select
+              name: card_view_cover
+              label: 卡片视图封面
+              value: all
+              options:
+                - label: 桌面端和移动端都显示
+                  value: all
+                - label: 仅桌面端显示
+                  value: desktop
+                - label: 仅移动端显示
+                  value: mobile
+                - label: 桌面端和移动端都不显示
+                  value: none
+              help: 卡片视图为「封面上 + 文字下」的图文卡片（首页右上角切换）；桌面端为 >768px，移动端为 ≤768px
 
     - group: social
       label: 博主信息
@@ -843,6 +880,20 @@ spec:
               name: show_feed_urls
               label: 显示订阅地址
               value: true
+        - $formkit: select
+          name: footer_display
+          label: 页脚显示
+          value: all
+          options:
+            - label: 桌面端和移动端都显示
+              value: all
+            - label: 仅桌面端显示
+              value: desktop
+            - label: 仅移动端显示
+              value: mobile
+            - label: 桌面端和移动端都不显示
+              value: none
+          help: 控制友情链接页底部页脚的显示范围；桌面端为 >768px，移动端为 ≤768px
 
     - group: feeds
       label: RSS 资讯页设置
@@ -875,6 +926,20 @@ spec:
           max: 50
           step: 5
           help: 每页显示的 RSS 资讯条目数量，建议 10-30
+        - $formkit: select
+          name: footer_display
+          label: 页脚显示
+          value: all
+          options:
+            - label: 桌面端和移动端都显示
+              value: all
+            - label: 仅桌面端显示
+              value: desktop
+            - label: 仅移动端显示
+              value: mobile
+            - label: 桌面端和移动端都不显示
+              value: none
+          help: 控制 RSS 资讯页底部页脚的显示范围；桌面端为 >768px，移动端为 ≤768px
 
     - group: moments
       label: 瞬间页设置
@@ -904,6 +969,20 @@ spec:
           label: 显示侧边栏
           value: true
           help: 在瞬间列表页显示侧边栏（与首页一致的侧边栏组件）
+        - $formkit: select
+          name: footer_display
+          label: 页脚显示
+          value: all
+          options:
+            - label: 桌面端和移动端都显示
+              value: all
+            - label: 仅桌面端显示
+              value: desktop
+            - label: 仅移动端显示
+              value: mobile
+            - label: 桌面端和移动端都不显示
+              value: none
+          help: 控制瞬间页底部页脚的显示范围；桌面端为 >768px，移动端为 ≤768px
 
     - group: photos
       label: 图库页设置
@@ -953,6 +1032,20 @@ spec:
             - label: 直接放大查看
               value: lightbox
           help: 跳转详情页：点击图片进入照片详情页（悬停同时显示"查看详情"与"放大查看"两个按钮）；直接放大查看：点击图片直接打开大图灯箱（此时不跳转详情页，"查看详情"按钮自动隐藏）
+        - $formkit: select
+          name: footer_display
+          label: 页脚显示
+          value: all
+          options:
+            - label: 桌面端和移动端都显示
+              value: all
+            - label: 仅桌面端显示
+              value: desktop
+            - label: 仅移动端显示
+              value: mobile
+            - label: 桌面端和移动端都不显示
+              value: none
+          help: 控制图库页底部页脚的显示范围；桌面端为 >768px，移动端为 ≤768px
 
     - group: docs
       label: 知识库页设置
@@ -962,6 +1055,11 @@ spec:
           label: 显示统计栏
           value: true
           help: 在知识库列表页顶部显示统计数据栏（知识库总数、文档总数、标签数量、访问量、点赞量）；关闭后隐藏整个统计栏
+        - $formkit: switch
+          name: show_cover
+          label: 显示封面缩略图
+          value: true
+          help: 在知识库列表卡片顶部显示封面图（未设置封面时显示占位图）与标签角标；关闭后卡片只保留标题、简介与统计信息
         - $formkit: switch
           name: show_footer_list
           label: 显示列表页页脚

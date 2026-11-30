@@ -1390,18 +1390,92 @@
     font-size: 1.1rem;
   }
 
+  /* 标签面板：纵向列表 */
   .moment-tags {
-    gap: 6px;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .moment-tag {
-    padding: 5px 11px;
-    font-size: 12px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 13px;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 13.5px;
+  }
+
+  .moment-tag small {
+    padding: 1px 7px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-text-secondary) 10%, transparent);
+    font-size: 11.5px;
+    opacity: 1;
+  }
+
+  .moment-tag.active {
+    background: var(--color-primary-bg);
+    border-color: transparent;
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .moment-tag.active small {
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    color: var(--color-primary);
   }
 
   .moments-toolbar-actions {
-    flex-wrap: wrap;
-    gap: 10px;
+    width: auto;
+    margin-left: auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  /* 排序：分段控件 */
+  .moment-sort {
+    padding: 2px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-bg) 68%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .moment-sort-item {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .moment-sort-item.active {
+    background: var(--color-card);
+    border-color: transparent;
+    color: var(--color-primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  }
+
+  [data-theme="dark"] .moment-sort-item.active {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 发布按钮：圆形图标 */
+  .btn-publish {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .btn-publish span {
+    display: none;
+  }
+
+  .btn-publish svg {
+    width: 16px;
+    height: 16px;
   }
 
   .moment-feed {
