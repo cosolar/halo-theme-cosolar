@@ -51,14 +51,38 @@
         <!-- ===== Page Hero (与 links.html 风格统一) ===== -->
         <section
           class="moments-hero"
-          th:if="${theme.config?.moments?.show_hero != false}"
-          th:with="defaultCover = @{/assets/images/featured-default.png}, cover = ${!#strings.isEmpty(theme.config?.moments?.moments_cover) ? theme.config.moments.moments_cover : defaultCover}"
+          th:if="${(theme.config?.moments?.hero?.show_hero ?: theme.config?.moments?.show_hero) != false}"
+          th:with="hv = ${theme.config?.moments?.hero ?: theme.config?.moments}, darkCover = ${hv?.hero_cover_dark}, defaultCover = @{/assets/images/featured-default.png}, cover = ${!#strings.isEmpty(hv?.moments_cover) ? hv.moments_cover : defaultCover}"
+          th:style="|--hero-filter-color:${hv?.hero_filter_color != null and !#strings.isEmpty(hv.hero_filter_color) ? hv.hero_filter_color : '#000000'};--hero-filter-opacity:${(hv?.hero_filter_opacity ?: 0) + '%'};--hero-overlay-color:${hv?.hero_overlay_color != null and !#strings.isEmpty(hv.hero_overlay_color) ? hv.hero_overlay_color : '#000000'};--hero-overlay-opacity:${(hv?.hero_overlay_opacity ?: 0) + '%'}|"
         >
-          <div class="moments-hero-bg" th:if="${!#strings.isEmpty(cover)}">
-            <img th:src="${cover}" alt="" loading="lazy" />
+          <div
+            class="moments-hero-bg"
+            th:if="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+            th:classappend="${darkCover != null and !#strings.isEmpty(darkCover)} ? 'has-dark-cover'"
+          >
+            <img
+              class="hero-cover-light"
+              th:if="${cover != null and !#strings.isEmpty(cover)}"
+              th:src="${cover}"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              class="hero-cover-dark"
+              th:if="${darkCover != null and !#strings.isEmpty(darkCover)}"
+              th:src="${darkCover}"
+              alt=""
+              loading="lazy"
+            />
           </div>
-          <div class="moments-hero-bg--fallback" th:unless="${!#strings.isEmpty(cover)}"></div>
-          <div class="moments-hero-overlay" th:if="${!#strings.isEmpty(cover)}"></div>
+          <div
+            class="moments-hero-bg--fallback"
+            th:unless="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+          ></div>
+          <div
+            class="moments-hero-overlay"
+            th:if="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+          ></div>
 
           <div class="moments-hero-content">
             <div class="moments-hero-left">

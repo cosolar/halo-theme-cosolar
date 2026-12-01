@@ -493,7 +493,8 @@ function initMobileTocDrawer(
 // ===== 文章图片查看器（点击放大、滚轮缩放、拖动平移、双击复位、点击关闭）=====
 function initImageViewer(): void {
   const prose = document.querySelector(".prose");
-  if (!prose) return;
+  const coverImg = document.querySelector<HTMLImageElement>(".article-detail-cover img");
+  if (!prose && !coverImg) return;
 
   // 创建查看器 DOM
   const viewer = document.createElement("div");
@@ -593,7 +594,7 @@ function initImageViewer(): void {
   }
 
   // 点击正文图片 / mermaid 图放大
-  prose.addEventListener("click", function (e) {
+  prose?.addEventListener("click", function (e) {
     const target = e.target as HTMLElement;
     /* mermaid 渲染结果：容器可能为 figure[data-type="mermaid"] 或 class 含 mermaid 的节点 */
     const mermaidHost = target.closest(
@@ -615,6 +616,9 @@ function initImageViewer(): void {
       openImage((target as HTMLImageElement).src);
     }
   });
+
+  // 点击文章封面图放大查看
+  coverImg?.addEventListener("click", () => openImage(coverImg.src));
 
   // 点击背景/空白关闭；只有点中图片或 SVG 图形本身才不关闭（拖动过也不关闭）
   viewer.addEventListener("click", function (e: MouseEvent) {

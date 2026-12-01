@@ -110,17 +110,19 @@
 
     <div
       class="content-area"
-      th:with="tocShowH1=${theme.config?.post?.toc_show_h1 == true}, showContentH1=${theme.config?.post?.show_content_h1 != false}"
+      th:with="pct = ${theme.config?.post?.content ?: theme.config?.post}, tocShowH1=${pct?.toc_show_h1 == true}, showContentH1=${pct?.show_content_h1 != false}"
       th:attr="data-toc-show-h1=${tocShowH1},data-show-content-h1=${showContentH1}"
     >
       <article
         class="article-detail"
-        th:with="builtinCover = @{/assets/images/default_post_cover.png}, coverUrl = ${post.spec.cover != null and !#strings.isEmpty(post.spec.cover) ? post.spec.cover : (theme.config?.post?.default_post_cover != null and !#strings.isEmpty(theme.config.post.default_post_cover) ? theme.config.post.default_post_cover : builtinCover)}"
+        th:with="pcv = ${theme.config?.post?.cover ?: theme.config?.post}, builtinCover = @{/assets/images/default_post_cover.png}, coverUrl = ${post.spec.cover != null and !#strings.isEmpty(post.spec.cover) ? post.spec.cover : (theme.config?.post?.default_post_cover != null and !#strings.isEmpty(theme.config.post.default_post_cover) ? theme.config.post.default_post_cover : builtinCover)}"
       >
         <!-- Cover -->
         <div
           class="article-detail-cover"
-          th:if="${coverUrl != null and (theme.config?.post?.show_post_cover ?: true)}"
+          th:if="${coverUrl != null and (pcv?.show_post_cover ?: true)}"
+          th:attr="data-cover-ratio=${pcv?.cover_ratio ?: '3-1'},data-cover-ratio-mobile=${pcv?.cover_ratio_mobile ?: 'inherit'},data-cover-pos=${pcv?.cover_position ?: 'center'}"
+          th:style="|--cvf-c:${pcv?.cover_dark_filter_color != null and !#strings.isEmpty(pcv.cover_dark_filter_color) ? pcv.cover_dark_filter_color : '#000000'};--cvf-o:${(pcv?.cover_dark_filter_opacity ?: 45) + '%'}|"
         >
           <img th:src="${coverUrl}" alt="" />
         </div>

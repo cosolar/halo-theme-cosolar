@@ -294,7 +294,12 @@
             <section class="md-col">
               <div class="md-count-line">共 <b id="md-count">0</b> 个知识库</div>
               <div class="md-list-area" id="md-list-area">
-                <div class="md-grid is-card" id="md-grid">
+                <div
+                  class="md-grid is-card"
+                  id="md-grid"
+                  th:with="cfv=${theme.config?.docs}"
+                  th:style="|--cover-filter-color:${cfv?.cover_filter_color != null and !#strings.isEmpty(cfv.cover_filter_color) ? cfv.cover_filter_color : '#000000'};--cover-filter-opacity:${(cfv?.cover_filter_opacity ?: 45) + '%'}|"
+                >
                   <a
                     class="md-kb-card"
                     th:each="kb : ${result.items}"

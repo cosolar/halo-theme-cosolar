@@ -17,14 +17,17 @@
                authorAvatar=${theme.config?.social?.author_avatar},
                authorBio=${theme.config?.social?.author_bio},
                authorBg=${theme.config?.sidebar?.author?.author_bg_image},
+               authorBgDark=${theme.config?.sidebar?.author?.author_bg_image_dark},
                authorBgCol=${theme.config?.sidebar?.author?.author_bg_color},
-               hasBg=${authorBg != null and !#strings.isEmpty(authorBg)},
+               bgLight=${(authorBg != null and !#strings.isEmpty(authorBg)) ? authorBg : authorBgDark},
+               bgDark=${(authorBgDark != null and !#strings.isEmpty(authorBgDark)) ? authorBgDark : authorBg},
+               hasBg=${(authorBg != null and !#strings.isEmpty(authorBg)) or (authorBgDark != null and !#strings.isEmpty(authorBgDark))},
                hasBgCol=${authorBgCol != null and !#strings.isEmpty(authorBgCol)},
                postStats=${postFinder.list({page: 1, size: 1})},
                catStats=${categoryFinder.list(1, 1)},
                tagStats=${tagFinder.list(1, 1)}"
           th:classappend="${hasBg or hasBgCol} ? 'has-bg' : ''"
-          th:style="${hasBg ? 'background:url(' + authorBg + ') center/cover no-repeat;' : (hasBgCol ? 'background:' + authorBgCol + ';' : '')}"
+          th:style="${hasBg ? '--abg:url(' + bgLight + ');--abg-dark:url(' + bgDark + ');background:var(--abg) center/cover no-repeat;' : (hasBgCol ? 'background:' + authorBgCol + ';' : '')}"
         >
           <div class="author-profile">
             <div class="author-avatar">

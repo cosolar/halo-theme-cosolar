@@ -15,8 +15,14 @@
     property="og:url"
     th:content="${site.url + (post?.status?.permalink ?: singlePage?.status?.permalink ?: '')}"
   />
-  <!-- 分享图必须是完整 http(s) 地址：封面 / logo 常为 /upload/... 相对路径，微信等抓图时会直接丢弃 -->
-  <th:block th:with="ogImageRaw=${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo}">
+  <!-- 分享图必须是完整 http(s) 地址：封面 / logo 常为 /upload/... 相对路径，微信等抓图时会直接丢弃。
+       微信不支持 svg / ico 封面，命中时回退到主题内置 png，避免分享卡片无图 -->
+  <th:block
+    th:with="ogFallback=@{/assets/images/default_post_cover.png},
+      ogCandidate=${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo},
+      ogLower=${ogCandidate != null ? #strings.toLowerCase(ogCandidate) : ''},
+      ogImageRaw=${(ogCandidate == null or #strings.isEmpty(ogCandidate) or #strings.endsWith(ogLower, '.svg') or #strings.endsWith(ogLower, '.ico')) ? ogFallback : ogCandidate}"
+  >
     <meta
       property="og:image"
       th:if="${ogImageRaw != null and !#strings.isEmpty(ogImageRaw)}"
@@ -24,14 +30,29 @@
     />
   </th:block>
   <meta name="twitter:card" content="summary_large_image" />
-  <!-- iOS 添加到主屏图标：优先使用后台 PNG 站点图标，否则回退到主题内置 180×180 图标 -->
+  <!-- iOS 添加到主屏图标：优先「基础设置 → 应用图标」，其次 Logo 图片、后台 PNG 站点图标，最后回退主题内置 180×180 图标 -->
   <th:block
-    th:with="faviconLower=${site.favicon != null ? #strings.toLowerCase(site.favicon) : ''},
-      appleIcon=${site.favicon != null and !#strings.isEmpty(site.favicon)
+    th:with="appRaw=${theme.config?.basic?.app_icon},
+      appLower=${appRaw != null ? #strings.toLowerCase(appRaw) : ''},
+      appSetting=${appRaw != null and !#strings.isEmpty(appRaw)
+      and (#strings.endsWith(appLower, '.png')
+        or #strings.endsWith(appLower, '.jpg')
+        or #strings.endsWith(appLower, '.jpeg'))
+      ? appRaw : null},
+      logoRaw=${theme.config?.basic?.logo_image},
+      logoLower=${logoRaw != null ? #strings.toLowerCase(logoRaw) : ''},
+      logoIcon=${logoRaw != null and !#strings.isEmpty(logoRaw)
+      and (#strings.endsWith(logoLower, '.png')
+        or #strings.endsWith(logoLower, '.jpg')
+        or #strings.endsWith(logoLower, '.jpeg'))
+      ? logoRaw : null},
+      faviconLower=${site.favicon != null ? #strings.toLowerCase(site.favicon) : ''},
+      faviconIcon=${site.favicon != null and !#strings.isEmpty(site.favicon)
       and (#strings.endsWith(faviconLower, '.png')
         or #strings.endsWith(faviconLower, '.jpg')
         or #strings.endsWith(faviconLower, '.jpeg'))
-      ? site.favicon : null}"
+      ? site.favicon : null},
+      appleIcon=${appSetting != null ? appSetting : (logoIcon != null ? logoIcon : faviconIcon)}"
   >
     <link rel="apple-touch-icon" th:if="${appleIcon != null}" th:href="${appleIcon}" />
     <link
@@ -80,13 +101,20 @@
     media="print"
     onload="this.media = 'all'"
   />
-  <link
-    rel="icon"
-    th:if="${site.favicon != null and !#strings.isEmpty(site.favicon)}"
-    th:href="${site.favicon}"
-  />
+  <!-- 浏览器标签页图标：优先「基础设置 → 浏览器标签图标」，其次 Halo 站点图标 -->
   <th:block
-    th:if="${theme.config?.style?.primary_color != null or theme.config?.style?.content_width != null or theme.config?.style?.sidebar_width != null or theme.config?.style?.content_gap != null or theme.config?.post?.toc_width != null or (theme.config?.style?.font_family != null and !#strings.isEmpty(theme.config.style.font_family)) or (theme.config?.style?.mono_family != null and !#strings.isEmpty(theme.config.style.mono_family)) or theme.config?.sidebar?.author?.author_bg_overlay_color != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity != null or theme.config?.sidebar?.author?.author_bg_text_color != null or theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity_dark != null or theme.config?.sidebar?.author?.author_bg_text_color_dark != null}"
+    th:with="tabRaw=${theme.config?.basic?.site_favicon},
+      tabIcon=${tabRaw != null and !#strings.isEmpty(tabRaw) ? tabRaw : site.favicon}"
+  >
+    <link
+      rel="icon"
+      th:if="${tabIcon != null and !#strings.isEmpty(tabIcon)}"
+      th:href="${tabIcon}"
+    />
+  </th:block>
+  <th:block
+    th:with="pct = ${theme.config?.post?.content ?: theme.config?.post}"
+    th:if="${theme.config?.style?.primary_color != null or theme.config?.style?.content_width != null or theme.config?.style?.sidebar_width != null or theme.config?.style?.content_gap != null or (theme.config?.post?.content?.toc_width ?: theme.config?.post?.toc_width) != null or (theme.config?.style?.font_family != null and !#strings.isEmpty(theme.config.style.font_family)) or (theme.config?.style?.mono_family != null and !#strings.isEmpty(theme.config.style.mono_family)) or theme.config?.sidebar?.author?.author_bg_overlay_color != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity != null or theme.config?.sidebar?.author?.author_bg_text_color != null or theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity_dark != null or theme.config?.sidebar?.author?.author_bg_text_color_dark != null}"
   >
     <style th:inline="text">
       :root {
@@ -94,7 +122,7 @@
       [(${theme.config?.style?.content_width != null ? '--container-max: ' + theme.config.style.content_width + 'px !important;' : ''})]
       [(${theme.config?.style?.sidebar_width != null ? '--sidebar-width: ' + theme.config.style.sidebar_width + 'px !important;' : ''})]
       [(${theme.config?.style?.content_gap != null ? '--content-gap: ' + theme.config.style.content_gap + 'px !important;' : ''})]
-      [(${theme.config?.post?.toc_width != null ? '--toc-width: ' + theme.config.post.toc_width + 'px !important;' : ''})]
+      [(${pct?.toc_width != null ? '--toc-width: ' + pct.toc_width + 'px !important;' : ''})]
       [(${theme.config?.style?.font_family != null and !#strings.isEmpty(theme.config.style.font_family) ? '--font-sans: ' + theme.config.style.font_family + ' !important;' : ''})]
       [(${theme.config?.style?.mono_family != null and !#strings.isEmpty(theme.config.style.mono_family) ? '--font-mono: ' + theme.config.style.mono_family + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_overlay_color != null ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color + ' !important;' : ''})]

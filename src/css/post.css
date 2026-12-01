@@ -399,6 +399,103 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: zoom-in;
+}
+
+/* 暗色模式封面滤镜：叠加一层可配置颜色，强度为 0 时不可见 */
+.article-detail-cover {
+  position: relative;
+}
+[data-theme="dark"] .article-detail-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cvf-c, #000000);
+  opacity: var(--cvf-o, 0);
+  pointer-events: none;
+}
+
+/* 头图比例：auto 沿用固定高度，其余按比例约束；选择器权重高于下方响应式高度 */
+.article-detail-cover[data-cover-ratio="16-9"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.article-detail-cover[data-cover-ratio="3-2"] {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.article-detail-cover[data-cover-ratio="2-1"] {
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+.article-detail-cover[data-cover-ratio="21-9"] {
+  height: auto;
+  aspect-ratio: 21 / 9;
+}
+
+.article-detail-cover[data-cover-ratio="5-2"] {
+  height: auto;
+  aspect-ratio: 5 / 2;
+}
+
+.article-detail-cover[data-cover-ratio="3-1"] {
+  height: auto;
+  aspect-ratio: 3 / 1;
+}
+
+.article-detail-cover[data-cover-ratio="4-1"] {
+  height: auto;
+  aspect-ratio: 4 / 1;
+}
+
+/* 移动端专用封面比例：≤768px 覆盖上方桌面比例，inherit 不参与匹配 */
+@media (max-width: 768px) {
+  .article-detail-cover[data-cover-ratio-mobile="16-9"] {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="3-2"] {
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="2-1"] {
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="21-9"] {
+    height: auto;
+    aspect-ratio: 21 / 9;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="5-2"] {
+    height: auto;
+    aspect-ratio: 5 / 2;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="3-1"] {
+    height: auto;
+    aspect-ratio: 3 / 1;
+  }
+
+  .article-detail-cover[data-cover-ratio-mobile="4-1"] {
+    height: auto;
+    aspect-ratio: 4 / 1;
+  }
+}
+
+/* 头图取景位置（不支持时回退为居中） */
+.article-detail-cover[data-cover-pos="top"] img {
+  object-position: center top;
+}
+
+.article-detail-cover[data-cover-pos="bottom"] img {
+  object-position: center bottom;
 }
 
 /* Prose Content */

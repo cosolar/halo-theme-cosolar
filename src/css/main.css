@@ -1186,6 +1186,16 @@ body.nav-open {
   transform: scale(1.06);
 }
 
+/* 暗色模式封面滤镜：列表 / 卡片缩略图，与详情页封面共用颜色与强度 */
+[data-theme="dark"] .article-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cover-filter-color, #000000);
+  opacity: var(--cover-filter-opacity, 0);
+  pointer-events: none;
+}
+
 /* 封面显示：列表视图 / 卡片视图分开控制，桌面端与移动端各自生效 */
 .article-list:not(.grid-view).cover-list-none .article-thumb,
 .article-list.grid-view.cover-card-none .article-thumb {
@@ -1197,6 +1207,65 @@ body.nav-open {
   .article-list.grid-view.cover-card-mobile .article-thumb {
     display: none;
   }
+}
+
+/* 列表视图缩略图比例（桌面端；auto 不匹配任何规则，保持原尺寸） */
+@media (min-width: 769px) {
+  .article-list:not(.grid-view)[data-list-cover-ratio="16-9"] .article-thumb {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    align-self: start;
+  }
+
+  .article-list:not(.grid-view)[data-list-cover-ratio="3-2"] .article-thumb {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    align-self: start;
+  }
+
+  .article-list:not(.grid-view)[data-list-cover-ratio="4-3"] .article-thumb {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    align-self: start;
+  }
+
+  .article-list:not(.grid-view)[data-list-cover-ratio="1-1"] .article-thumb {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    align-self: start;
+  }
+}
+
+/* 卡片视图封面比例（桌面端与移动端同时生效） */
+.article-list.grid-view[data-card-cover-ratio="16-9"] .article-thumb {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.article-list.grid-view[data-card-cover-ratio="3-2"] .article-thumb {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.article-list.grid-view[data-card-cover-ratio="4-3"] .article-thumb {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.article-list.grid-view[data-card-cover-ratio="1-1"] .article-thumb {
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* 封面裁切取景位置 */
+.article-list:not(.grid-view)[data-list-cover-pos="top"] .article-thumb img,
+.article-list.grid-view[data-card-cover-pos="top"] .article-thumb img {
+  object-position: center top;
+}
+
+.article-list:not(.grid-view)[data-list-cover-pos="bottom"] .article-thumb img,
+.article-list.grid-view[data-card-cover-pos="bottom"] .article-thumb img {
+  object-position: center bottom;
 }
 
 .article-thumb-placeholder {
@@ -1578,6 +1647,11 @@ body.nav-open {
   box-shadow: none;
 }
 
+/* 深色模式博主背景图：未配置暗色图时 --abg-dark 已回退为明色图 */
+[data-theme="dark"] .widget-author.has-bg {
+  background-image: var(--abg-dark, var(--abg)) !important;
+}
+
 .widget-author.has-bg::before {
   content: "";
   position: absolute;
@@ -1693,6 +1767,13 @@ body.nav-open {
   color: var(--color-primary);
   border-color: var(--color-primary);
   background: var(--color-card);
+}
+
+/* 社交图标：去掉浏览器点击残留的虚线焦点框，改用主题色边框提示 */
+.widget-author .author-link:focus {
+  outline: none;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .widget-author .author-link.is-disabled {
@@ -2504,6 +2585,19 @@ body.nav-open {
   transform: scale(1.02);
 }
 
+/* 深色模式 Hero 封面图切换：未配置深色封面时沿用浅色封面 */
+.hero-cover-dark {
+  display: none;
+}
+
+[data-theme="dark"] .has-dark-cover .hero-cover-light {
+  display: none;
+}
+
+[data-theme="dark"] .has-dark-cover .hero-cover-dark {
+  display: block;
+}
+
 .page-hero-bg--fallback {
   position: absolute;
   inset: 0;
@@ -2677,6 +2771,34 @@ body.nav-open {
     rgba(0, 0, 0, 0.3) 50%,
     rgba(0, 0, 0, 0.65) 100%
   );
+}
+
+/* 深色模式 Hero 封面滤镜与强调遮罩：遮罩层在滤镜层之上，内容层始终位于最上层 */
+[data-theme="dark"] .page-hero-bg::after,
+[data-theme="dark"] .topic-hero-bg::after,
+[data-theme="dark"] .links-hero-bg::after,
+[data-theme="dark"] .moments-hero-bg::after,
+[data-theme="dark"] .photo-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hero-filter-color, #000000);
+  opacity: var(--hero-filter-opacity, 0);
+}
+
+[data-theme="dark"] .page-hero-bg::before,
+[data-theme="dark"] .topic-hero-bg::before,
+[data-theme="dark"] .links-hero-bg::before,
+[data-theme="dark"] .moments-hero-bg::before,
+[data-theme="dark"] .photo-hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hero-overlay-color, #000000);
+  opacity: var(--hero-overlay-opacity, 0);
+  z-index: 1;
 }
 
 @media (max-width: 768px) {
@@ -2941,9 +3063,21 @@ body.nav-open {
     color-mix(in srgb, var(--footer-social-color, var(--color-primary)) 18%, transparent);
 }
 
+/* 页脚社交图标：去掉浏览器点击残留的虚线焦点框，改用主题色边框提示 */
+.footer-social-link:focus {
+  outline: none;
+  color: var(--footer-social-color, var(--color-primary));
+  border-color: var(--footer-social-color, var(--color-primary));
+}
+
 [data-theme="dark"] .footer-social-link {
   color: var(--footer-social-color-dark, var(--footer-social-color, var(--color-primary)));
   border-color: var(--color-border);
+}
+
+[data-theme="dark"] .footer-social-link:focus {
+  color: var(--footer-social-color-dark, var(--footer-social-color, var(--color-primary)));
+  border-color: var(--footer-social-color-dark, var(--footer-social-color, var(--color-primary)));
 }
 
 [data-theme="dark"] .footer-social-link:hover {

@@ -42,6 +42,16 @@
   transform: scale(1.05);
 }
 
+/* 暗色模式封面滤镜：分类卡片封面，强度为 0 时不可见 */
+[data-theme="dark"] .category-cards .cat-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cover-filter-color, #000000);
+  opacity: var(--cover-filter-opacity, 0);
+  pointer-events: none;
+}
+
 .category-card .cat-body {
   padding: 20px;
 }

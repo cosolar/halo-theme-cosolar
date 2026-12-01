@@ -20,10 +20,16 @@
 .featured-bg {
   position: absolute;
   inset: 0;
+  background-image: var(--fc);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   z-index: 0;
+}
+
+/* 暗色模式默认背景图：未配置时沿用明色图（--fc-dark 与 --fc 同值时无变化） */
+[data-theme="dark"] .featured-bg {
+  background-image: var(--fc-dark, var(--fc));
 }
 
 .featured-bg--fallback {
@@ -113,13 +119,99 @@
 .featured-overlay {
   position: absolute;
   inset: 0;
+  /* 遮罩强度 0–100 与颜色由后台配置（--ov-p / --ov-c 设在轮播容器上），默认 55 + 近白 */
   background: linear-gradient(
     135deg,
-    rgba(248, 250, 252, 0.55) 0%,
-    rgba(248, 250, 252, 0.25) 60%,
+    color-mix(in srgb, var(--ov-c, #f8fafc) calc(var(--ov-p, 55) * 1%), transparent) 0%,
+    color-mix(in srgb, var(--ov-c, #f8fafc) calc(var(--ov-p, 55) * 0.45%), transparent) 60%,
     transparent 100%
   );
   z-index: 1;
+}
+
+/* 轮播比例：按设置约束卡片高度；auto 保持原有 min-height 高度 */
+.featured-carousel[data-cover-ratio="16-9"] .featured-card {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="3-2"] .featured-card {
+  aspect-ratio: 3 / 2;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="2-1"] .featured-card {
+  aspect-ratio: 2 / 1;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="21-9"] .featured-card {
+  aspect-ratio: 21 / 9;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="5-2"] .featured-card {
+  aspect-ratio: 5 / 2;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="3-1"] .featured-card {
+  aspect-ratio: 3 / 1;
+  min-height: 0;
+}
+
+.featured-carousel[data-cover-ratio="4-1"] .featured-card {
+  aspect-ratio: 4 / 1;
+  min-height: 0;
+}
+
+/* 移动端专用比例：≤768px 覆盖上方桌面比例，inherit 不参与匹配 */
+@media (max-width: 768px) {
+  .featured-carousel[data-cover-ratio-mobile="16-9"] .featured-card {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="3-2"] .featured-card {
+    aspect-ratio: 3 / 2;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="2-1"] .featured-card {
+    aspect-ratio: 2 / 1;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="21-9"] .featured-card {
+    aspect-ratio: 21 / 9;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="5-2"] .featured-card {
+    aspect-ratio: 5 / 2;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="3-1"] .featured-card {
+    aspect-ratio: 3 / 1;
+    min-height: 0;
+  }
+
+  .featured-carousel[data-cover-ratio-mobile="4-1"] .featured-card {
+    aspect-ratio: 4 / 1;
+    min-height: 0;
+  }
+}
+
+/* 封面取景位置（不支持时回退为居中） */
+.featured-carousel[data-cover-pos="top"] .featured-bg,
+.featured-carousel[data-cover-pos="top"] .featured-bg-post {
+  background-position: center top;
+}
+
+.featured-carousel[data-cover-pos="bottom"] .featured-bg,
+.featured-carousel[data-cover-pos="bottom"] .featured-bg-post {
+  background-position: center bottom;
 }
 
 /* 仅封面模式：全卡可点击链接覆盖层（默认隐藏，移动端启用时显示） */
@@ -376,8 +468,8 @@
 [data-theme="dark"] .featured-overlay {
   background: linear-gradient(
     135deg,
-    rgba(0, 0, 0, 0.65) 0%,
-    rgba(0, 0, 0, 0.35) 60%,
+    color-mix(in srgb, var(--ov-c-dark, #000) calc(var(--ov-p-dark, 55) * 1.18%), transparent) 0%,
+    color-mix(in srgb, var(--ov-c-dark, #000) calc(var(--ov-p-dark, 55) * 0.64%), transparent) 60%,
     transparent 100%
   );
 }
@@ -385,8 +477,8 @@
 [data-theme="dark"] .featured-bg ~ .featured-overlay {
   background: linear-gradient(
     135deg,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.25) 60%,
+    color-mix(in srgb, var(--ov-c-dark, #000) calc(var(--ov-p-dark, 55) * 1%), transparent) 0%,
+    color-mix(in srgb, var(--ov-c-dark, #000) calc(var(--ov-p-dark, 55) * 0.45%), transparent) 60%,
     transparent 100%
   );
 }
@@ -428,15 +520,6 @@
   .featured-content {
     padding: 20px;
     width: 100%;
-  }
-
-  .featured-overlay {
-    background: linear-gradient(
-      135deg,
-      rgba(248, 250, 252, 0.75) 0%,
-      rgba(248, 250, 252, 0.45) 50%,
-      rgba(248, 250, 252, 0.2) 100%
-    );
   }
 
   .featured-title {
@@ -491,7 +574,7 @@
   }
 
   /* ===== 移动端轮播图仅封面模式 ===== */
-  /* 当用户在主题设置中启用"移动端轮播图仅显示封面"时生效 */
+  /* 当用户在主题设置中启用"移动端仅显示文章封面"时生效 */
   .featured-carousel[data-mobile-cover-only="true"] .featured-content {
     display: none !important;
   }
@@ -526,6 +609,47 @@
     .featured-card:has(.featured-bg-post)
     .featured-bg,
   .featured-carousel[data-mobile-cover-only="true"]
+    .featured-card:has(.featured-bg-post)
+    .featured-bg--fallback {
+    display: none;
+  }
+}
+
+/* ===== 桌面端轮播图仅封面模式 ===== */
+@media (min-width: 769px) {
+  .featured-carousel[data-desktop-cover-only="true"] .featured-content {
+    display: none !important;
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"] .featured-overlay {
+    background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.45) 100%);
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"] .featured-cover-link {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    text-decoration: none;
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"] .carousel-arrow {
+    z-index: 4;
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"] .carousel-dots {
+    z-index: 4;
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"] .featured-bg-post {
+    display: block;
+    z-index: 0;
+  }
+
+  .featured-carousel[data-desktop-cover-only="true"]
+    .featured-card:has(.featured-bg-post)
+    .featured-bg,
+  .featured-carousel[data-desktop-cover-only="true"]
     .featured-card:has(.featured-bg-post)
     .featured-bg--fallback {
     display: none;

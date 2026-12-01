@@ -14,7 +14,7 @@
       feedsTitle = ${theme.config?.feeds?.feeds_title ?: 'RSS 资讯'},
       feedsSubtitle = ${theme.config?.feeds?.feeds_subtitle ?: '聚合优质信息源，掌握技术前沿动态'},
       defaultCover = @{/assets/images/featured-default.png},
-      feedsCover = ${!#strings.isEmpty(theme.config?.feeds?.feeds_cover) ? theme.config.feeds.feeds_cover : defaultCover},
+      feedsCover = ${!#strings.isEmpty(theme.config?.feeds?.hero?.feeds_cover ?: theme.config?.feeds?.feeds_cover) ? (theme.config?.feeds?.hero?.feeds_cover ?: theme.config?.feeds?.feeds_cover) : defaultCover},
       feedLimit = ${theme.config?.feeds?.feeds_page_size ?: 20},
       selectedGroup = ${param != null and param.group != null and param.group.length > 0 ? param.group[0] : null},
       selectedLink = ${param != null and param.link != null and param.link.length > 0 ? param.link[0] : null},
@@ -52,12 +52,40 @@
       <!-- ===== Main Content ===== -->
       <th:block th:if="${linkFeedFinder != null}">
         <!-- Page Hero -->
-        <section class="page-hero feed-hero" th:if="${theme.config?.feeds?.show_hero != false}">
-          <div class="page-hero-bg" th:if="${!#strings.isEmpty(feedsCover)}">
-            <img th:src="${feedsCover}" alt="" loading="lazy" />
+        <section
+          class="page-hero feed-hero"
+          th:if="${(theme.config?.feeds?.hero?.show_hero ?: theme.config?.feeds?.show_hero) != false}"
+          th:with="hv = ${theme.config?.feeds?.hero ?: theme.config?.feeds}, darkCover = ${hv?.hero_cover_dark}"
+          th:style="|--hero-filter-color:${hv?.hero_filter_color != null and !#strings.isEmpty(hv.hero_filter_color) ? hv.hero_filter_color : '#000000'};--hero-filter-opacity:${(hv?.hero_filter_opacity ?: 0) + '%'};--hero-overlay-color:${hv?.hero_overlay_color != null and !#strings.isEmpty(hv.hero_overlay_color) ? hv.hero_overlay_color : '#000000'};--hero-overlay-opacity:${(hv?.hero_overlay_opacity ?: 0) + '%'}|"
+        >
+          <div
+            class="page-hero-bg"
+            th:if="${(feedsCover != null and !#strings.isEmpty(feedsCover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+            th:classappend="${darkCover != null and !#strings.isEmpty(darkCover)} ? 'has-dark-cover'"
+          >
+            <img
+              class="hero-cover-light"
+              th:if="${feedsCover != null and !#strings.isEmpty(feedsCover)}"
+              th:src="${feedsCover}"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              class="hero-cover-dark"
+              th:if="${darkCover != null and !#strings.isEmpty(darkCover)}"
+              th:src="${darkCover}"
+              alt=""
+              loading="lazy"
+            />
           </div>
-          <div class="page-hero-bg--fallback" th:unless="${!#strings.isEmpty(feedsCover)}"></div>
-          <div class="page-hero-overlay" th:if="${!#strings.isEmpty(feedsCover)}"></div>
+          <div
+            class="page-hero-bg--fallback"
+            th:unless="${(feedsCover != null and !#strings.isEmpty(feedsCover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+          ></div>
+          <div
+            class="page-hero-overlay"
+            th:if="${(feedsCover != null and !#strings.isEmpty(feedsCover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+          ></div>
           <div class="page-hero-inner feed-hero-inner">
             <span class="page-hero-eyebrow">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -18,7 +18,7 @@
       <th:block
         th:if="${theme.config?.featured?.show_featured != false}"
         th:with="
-                  configuredPosts = ${theme.config?.featured?.featured_posts},
+                  configuredPosts = ${theme.config?.featured?.behavior?.featured_posts ?: theme.config?.featured?.featured_posts},
                   hasConfigured = ${configuredPosts != null and configuredPosts.size() > 0},
                   fallbackMode = ${theme.config?.featured?.fallback},
                   pinnedList = ${hasConfigured ? null : (fallbackMode == 'pinned' ? postFinder.list({page: 1, size: 100, sort: {'spec.publishTime,desc'}}).items : null)},
@@ -29,7 +29,9 @@
         <div
           class="featured-carousel"
           th:if="${slideCount > 0}"
-          th:attr="data-autoplay=${theme.config?.featured?.autoplay}, data-interval=${theme.config?.featured?.interval ?: 5000}, data-max-slides=${theme.config?.featured?.featured_max_count ?: 5}, data-mobile-cover-only=${theme.config?.featured?.mobile_carousel_cover_only == true ? 'true' : null}"
+          th:with="fcv = ${theme.config?.featured?.cover ?: theme.config?.featured}, fmk = ${theme.config?.featured?.mask ?: theme.config?.featured}, fbv = ${theme.config?.featured?.behavior ?: theme.config?.featured}"
+          th:style="|--ov-p:${fmk?.overlay_opacity ?: 55};--ov-p-dark:${fmk?.overlay_opacity_dark ?: 55};--ov-c:${fmk?.overlay_color != null and !#strings.isEmpty(fmk.overlay_color) ? fmk.overlay_color : '#f8fafc'};--ov-c-dark:${fmk?.overlay_color_dark != null and !#strings.isEmpty(fmk.overlay_color_dark) ? fmk.overlay_color_dark : '#000000'}|"
+          th:attr="data-autoplay=${fbv?.autoplay}, data-interval=${fbv?.interval ?: 5000}, data-max-slides=${fbv?.featured_max_count ?: 5}, data-mobile-cover-only=${fcv?.mobile_carousel_cover_only == true ? 'true' : null}, data-desktop-cover-only=${fcv?.desktop_carousel_cover_only == true ? 'true' : null}, data-cover-ratio=${fcv?.cover_ratio ?: '3-1'}, data-cover-ratio-mobile=${fcv?.cover_ratio_mobile ?: 'inherit'}, data-cover-pos=${fcv?.cover_position ?: 'center'}"
         >
           <!-- Slides -->
           <div class="carousel-track">
@@ -38,13 +40,13 @@
               class="featured-card card carousel-slide"
               th:each="postName, iter : ${configuredPosts}"
               th:if="${hasConfigured}"
-              th:with="featured = ${postFinder.getByName(postName)}, defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, usePostCover = ${theme.config?.featured?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (theme.config?.featured?.featured_cover != null and !#strings.isEmpty(theme.config.featured.featured_cover)) ? theme.config.featured.featured_cover : defaultCover}"
+              th:with="featured = ${postFinder.getByName(postName)}, defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, fcv = ${theme.config?.featured?.cover ?: theme.config?.featured}, usePostCover = ${fcv?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover != null and !#strings.isEmpty(fcv.featured_cover)) ? fcv.featured_cover : defaultCover}, fDark = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover_dark != null and !#strings.isEmpty(fcv.featured_cover_dark)) ? fcv.featured_cover_dark : fCover}"
               th:classappend="${iter.first ? ' active' : ''}"
             >
               <div
                 class="featured-bg"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
-                th:style="'background-image:url(' + ${fCover} + ')'"
+                th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>
               <div
                 class="featured-bg--fallback"
@@ -155,13 +157,13 @@
               class="featured-card card carousel-slide"
               th:each="featured, iter : ${pinnedList}"
               th:if="${not hasConfigured and pinnedList != null and featured.spec.pinned}"
-              th:with="defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, usePostCover = ${theme.config?.featured?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (theme.config?.featured?.featured_cover != null and !#strings.isEmpty(theme.config.featured.featured_cover)) ? theme.config.featured.featured_cover : defaultCover}"
+              th:with="defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, fcv = ${theme.config?.featured?.cover ?: theme.config?.featured}, usePostCover = ${fcv?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover != null and !#strings.isEmpty(fcv.featured_cover)) ? fcv.featured_cover : defaultCover}, fDark = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover_dark != null and !#strings.isEmpty(fcv.featured_cover_dark)) ? fcv.featured_cover_dark : fCover}"
               th:classappend="${iter.index == 0 ? ' active' : ''}"
             >
               <div
                 class="featured-bg"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
-                th:style="'background-image:url(' + ${fCover} + ')'"
+                th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>
               <div
                 class="featured-bg--fallback"
@@ -272,13 +274,13 @@
               class="featured-card card carousel-slide"
               th:each="featured, iter : ${latestList}"
               th:if="${not hasConfigured and latestList != null}"
-              th:with="defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, usePostCover = ${theme.config?.featured?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (theme.config?.featured?.featured_cover != null and !#strings.isEmpty(theme.config.featured.featured_cover)) ? theme.config.featured.featured_cover : defaultCover}"
+              th:with="defaultCover = @{/assets/images/featured-default.png}, fReadingUrl = ${#annotations.get(featured, 'reading_url')}, fUrl = ${fReadingUrl != null and fReadingUrl != '' ? fReadingUrl : featured.status.permalink}, fExternal = ${fReadingUrl != null and fReadingUrl != ''}, fcv = ${theme.config?.featured?.cover ?: theme.config?.featured}, usePostCover = ${fcv?.featured_cover_fallback != false}, fCover = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover != null and !#strings.isEmpty(fcv.featured_cover)) ? fcv.featured_cover : defaultCover}, fDark = ${(usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover)) ? featured.spec.cover : (fcv?.featured_cover_dark != null and !#strings.isEmpty(fcv.featured_cover_dark)) ? fcv.featured_cover_dark : fCover}"
               th:classappend="${iter.index == 0 ? ' active' : ''}"
             >
               <div
                 class="featured-bg"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
-                th:style="'background-image:url(' + ${fCover} + ')'"
+                th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>
               <div
                 class="featured-bg--fallback"
@@ -469,8 +471,11 @@
       <div
         class="article-list"
         th:with="listCover=${theme.config?.post?.display?.list_view_cover ?: 'all'},
-          cardCover=${theme.config?.post?.display?.card_view_cover ?: 'all'}"
+          cardCover=${theme.config?.post?.display?.card_view_cover ?: 'all'},
+          coverCfg=${theme.config?.post?.cover ?: theme.config?.post}"
         th:classappend="${' cover-list-' + listCover + ' cover-card-' + cardCover}"
+        th:attr="data-list-cover-ratio=${theme.config?.post?.display?.list_cover_ratio ?: '16-9'},data-list-cover-pos=${theme.config?.post?.display?.list_cover_position ?: 'center'},data-card-cover-ratio=${theme.config?.post?.display?.card_cover_ratio ?: '16-9'},data-card-cover-pos=${theme.config?.post?.display?.card_cover_position ?: 'center'}"
+        th:style="|--cover-filter-color:${coverCfg?.cover_dark_filter_color != null and !#strings.isEmpty(coverCfg.cover_dark_filter_color) ? coverCfg.cover_dark_filter_color : '#000000'};--cover-filter-opacity:${(coverCfg?.cover_dark_filter_opacity ?: 45) + '%'}|"
         th:if="${not #lists.isEmpty(posts.items)}"
       >
         <th:block th:each="post : ${posts.items}">

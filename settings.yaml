@@ -38,6 +38,16 @@ spec:
           label: 站点标语
           value: 记录技术成长，分享解决方案
           help: 显示在 Logo 下方的副标题
+        - $formkit: attachment
+          name: site_favicon
+          label: 浏览器标签图标
+          value: ""
+          help: 显示在浏览器标签页的小图标，留空则使用 Halo 站点图标；建议 32×32 或 64×64 的 PNG / SVG / ICO
+        - $formkit: attachment
+          name: app_icon
+          label: 应用图标
+          value: ""
+          help: iOS「添加到主屏幕」等场景使用的图标，留空依次回退到 Logo 图片、站点图标；建议 180×180 不透明 PNG（透明区域会被填黑）
         - $formkit: checkbox
           name: hide_live2d
           label: 隐藏 Live2D 看板娘
@@ -324,29 +334,104 @@ spec:
           label: 显示文章标题
           value: true
           help: 在文章详情页顶部显示文章标题（H1）。关闭后仅展示封面、元信息与正文，标题不单独显示
-        - $formkit: switch
-          name: show_post_cover
-          label: 显示文章封面
-          value: true
-          help: 在文章详情页顶部显示封面大图（含文章封面与「文章缺省封面图」）；关闭后直接从标题与正文开始
-        - $formkit: switch
-          name: toc_show_h1
-          label: 右侧目录显示 H1 级标题
-          value: false
-          help: 开启后，文章正文中手动写的 H1 标题也会出现在右侧目录里；默认仅显示 H2 及以下层级
-        - $formkit: switch
-          name: show_content_h1
-          label: 显示文章内容里的 H1 级标题
-          value: true
-          help: 控制文章正文中手动撰写的 H1 标题是否渲染显示。关闭后正文里的 H1 不再显示（与「右侧目录显示 H1 级标题」相互独立，目录是否包含 H1 不受此项影响）
-        - $formkit: number
-          name: toc_width
-          label: 文章目录宽度
-          value: 240
-          min: 180
-          max: 320
-          step: 10
-          help: 文章页右侧目录（TOC）的宽度（像素），建议 180-320
+        - $formkit: group
+          name: cover
+          label: 详情页封面
+          children:
+            - $formkit: switch
+              name: show_post_cover
+              label: 显示文章封面
+              value: true
+              help: 在文章详情页顶部显示封面大图（含文章封面与「文章缺省封面图」）；关闭后直接从标题与正文开始
+            - $formkit: select
+              name: cover_ratio
+              label: 封面图比例
+              value: "3-1"
+              options:
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "2:1"
+                  value: "2-1"
+                - label: "21:9"
+                  value: "21-9"
+                - label: "5:2"
+                  value: "5-2"
+                - label: "3:1"
+                  value: "3-1"
+                - label: "4:1"
+                  value: "4-1"
+              help: 文章详情页顶部封面图的高度比例，默认 3:1；数字越小越扁、越大越窄长。选 16:9 时 16:9 设计稿可完整显示
+            - $formkit: select
+              name: cover_ratio_mobile
+              label: 封面图比例（移动端）
+              value: inherit
+              options:
+                - label: 跟随桌面
+                  value: inherit
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "2:1"
+                  value: "2-1"
+                - label: "21:9"
+                  value: "21-9"
+                - label: "5:2"
+                  value: "5-2"
+                - label: "3:1"
+                  value: "3-1"
+                - label: "4:1"
+                  value: "4-1"
+              help: 仅在 ≤768px 生效，用于手机上单独设置封面比例；选「跟随桌面」则与上方一致
+            - $formkit: select
+              name: cover_position
+              label: 封面图裁切位置
+              value: center
+              options:
+                - label: 居中
+                  value: center
+                - label: 顶部
+                  value: top
+                - label: 底部
+                  value: bottom
+              help: 封面图按比例裁切时的取景位置，建议把标题或主体所在区域留在画面内
+            - $formkit: color
+              name: cover_dark_filter_color
+              label: 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下为封面叠加的滤镜颜色，默认黑色；强度为 0 时不起作用
+            - $formkit: range
+              name: cover_dark_filter_opacity
+              label: 封面滤镜强度
+              value: 45
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下封面滤镜的强度；0 为无效果（等同关闭），100 为完全覆盖为所选颜色，默认 45
+        - $formkit: group
+          name: content
+          label: 正文与目录
+          children:
+            - $formkit: switch
+              name: toc_show_h1
+              label: 右侧目录显示 H1 级标题
+              value: false
+              help: 开启后，文章正文中手动写的 H1 标题也会出现在右侧目录里；默认仅显示 H2 及以下层级
+            - $formkit: switch
+              name: show_content_h1
+              label: 显示文章内容里的 H1 级标题
+              value: true
+              help: 控制文章正文中手动撰写的 H1 标题是否渲染显示。关闭后正文里的 H1 不再显示（与「右侧目录显示 H1 级标题」相互独立，目录是否包含 H1 不受此项影响）
+            - $formkit: number
+              name: toc_width
+              label: 文章目录宽度
+              value: 240
+              min: 180
+              max: 320
+              step: 10
+              help: 文章页右侧目录（TOC）的宽度（像素），建议 180-320
         - $formkit: attachment
           name: default_post_cover
           label: 文章缺省封面图
@@ -354,7 +439,7 @@ spec:
           help: 文章未设置封面图时默认显示的图片，建议 16:9 横图；留空则显示代码图标占位符
         - $formkit: group
           name: display
-          label: 列表封面显示
+          label: 文章封面显示
           children:
             - $formkit: select
               name: list_view_cover
@@ -371,6 +456,32 @@ spec:
                   value: none
               help: 列表视图为「左缩略图 + 右文字」的横向卡片；桌面端为 >768px，移动端为 ≤768px；仅作用于首页、分类页、标签页列表
             - $formkit: select
+              name: list_cover_ratio
+              label: 列表视图封面比例
+              value: "16-9"
+              options:
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "4:3"
+                  value: "4-3"
+                - label: "1:1"
+                  value: "1-1"
+              help: 桌面端列表视图缩略图的比例；移动端保持原有方形缩略图不变
+            - $formkit: select
+              name: list_cover_position
+              label: 列表视图封面裁切位置
+              value: center
+              options:
+                - label: 居中
+                  value: center
+                - label: 顶部
+                  value: top
+                - label: 底部
+                  value: bottom
+              help: 列表视图缩略图按比例裁切时的取景位置
+            - $formkit: select
               name: card_view_cover
               label: 卡片视图封面
               value: all
@@ -384,6 +495,32 @@ spec:
                 - label: 桌面端和移动端都不显示
                   value: none
               help: 卡片视图为「封面上 + 文字下」的图文卡片（首页右上角切换）；桌面端为 >768px，移动端为 ≤768px
+            - $formkit: select
+              name: card_cover_ratio
+              label: 卡片视图封面比例
+              value: "16-9"
+              options:
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "4:3"
+                  value: "4-3"
+                - label: "1:1"
+                  value: "1-1"
+              help: 卡片视图封面图的比例，桌面端与移动端同时生效
+            - $formkit: select
+              name: card_cover_position
+              label: 卡片视图封面裁切位置
+              value: center
+              options:
+                - label: 居中
+                  value: center
+                - label: 顶部
+                  value: top
+                - label: 底部
+                  value: bottom
+              help: 卡片视图封面按比例裁切时的取景位置
 
     - group: social
       label: 博主信息
@@ -456,53 +593,160 @@ spec:
           label: 启用精选轮播
           value: true
           help: 在首页顶部显示精选文章轮播卡片
-        - $formkit: attachment
-          name: featured_cover
-          label: 轮播默认背景图
-          value: ""
-          help: 精选文章轮播卡片的背景封面图，留空则使用主题自带的默认背景图；若文章本身有封面图则优先使用
-        - $formkit: switch
-          name: featured_cover_fallback
-          label: 优先使用文章封面
-          value: false
-          help: 开启后，若文章本身设置了封面图则优先使用，否则使用上方配置的默认背景图
-        - $formkit: postSelect
-          name: featured_posts
-          label: 精选文章列表
-          value: []
-          multiple: true
-          help: 选择要在首页轮播展示的文章，可拖拽排序
-        - $formkit: switch
-          name: autoplay
-          label: 自动轮播
-          value: true
-          help: 开启后卡片自动切换
-        - $formkit: number
-          name: interval
-          label: 轮播间隔（毫秒）
-          value: 5000
-          min: 1000
-          step: 500
-          help: 自动轮播的切换间隔时间，单位毫秒，最小 1000
-        - $formkit: number
-          name: featured_max_count
-          label: 轮播最大文章数
-          value: 5
-          min: 1
-          max: 10
-          step: 1
-          help: 回退模式下轮播最多显示的文章数量
-        - $formkit: radio
-          name: fallback
-          label: 无配置时的回退策略
-          value: latest
-          options:
-            - label: 显示最新文章
+        - $formkit: group
+          name: cover
+          label: 封面图与比例
+          children:
+            - $formkit: attachment
+              name: featured_cover
+              label: 轮播默认背景图
+              value: ""
+              help: 精选文章轮播卡片的背景封面图，留空则使用主题自带的默认背景图；若文章本身有封面图则优先使用
+            - $formkit: attachment
+              name: featured_cover_dark
+              label: 轮播默认背景图（暗色模式）
+              value: ""
+              help: 深色主题下使用的默认背景图，留空则沿用上方明色模式的背景图；文章自身有封面图时不受影响
+            - $formkit: switch
+              name: featured_cover_fallback
+              label: 优先使用文章封面
+              value: false
+              help: 开启后，若文章本身设置了封面图则优先使用，否则使用上方配置的默认背景图
+            - $formkit: select
+              name: cover_ratio
+              label: 轮播封面比例（桌面端）
+              value: "3-1"
+              options:
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "2:1"
+                  value: "2-1"
+                - label: "21:9"
+                  value: "21-9"
+                - label: "5:2"
+                  value: "5-2"
+                - label: "3:1"
+                  value: "3-1"
+                - label: "4:1"
+                  value: "4-1"
+              help: 控制轮播卡片的高度，默认 3:1；数字越小越扁、越大越窄长。选 16:9 时 2048×1152 的设计稿可完整显示
+            - $formkit: select
+              name: cover_ratio_mobile
+              label: 轮播封面比例（移动端）
+              value: inherit
+              options:
+                - label: 跟随桌面
+                  value: inherit
+                - label: "16:9"
+                  value: "16-9"
+                - label: "3:2"
+                  value: "3-2"
+                - label: "2:1"
+                  value: "2-1"
+                - label: "21:9"
+                  value: "21-9"
+                - label: "5:2"
+                  value: "5-2"
+                - label: "3:1"
+                  value: "3-1"
+                - label: "4:1"
+                  value: "4-1"
+              help: 仅在 ≤768px 生效，用于手机上单独设置轮播比例；选「跟随桌面」则与上方一致
+            - $formkit: select
+              name: cover_position
+              label: 封面裁切位置（桌面 + 移动）
+              value: center
+              options:
+                - label: 居中
+                  value: center
+                - label: 顶部
+                  value: top
+                - label: 底部
+                  value: bottom
+              help: 封面按比例裁切时的取景位置。标题或主体靠上的图建议选「顶部」，避免关键区域被裁掉
+            - $formkit: switch
+              name: desktop_carousel_cover_only
+              label: 桌面端仅显示文章封面
+              value: false
+              help: 启用后，桌面端（>768px）轮播只展示文章封面图片，隐藏标题、摘要、标签、按钮等文字内容
+            - $formkit: switch
+              name: mobile_carousel_cover_only
+              label: 移动端仅显示文章封面
+              value: false
+              help: 启用后，移动端（≤768px）轮播只展示文章封面图片，隐藏标题、摘要、标签、按钮等文字内容
+        - $formkit: group
+          name: mask
+          label: 文字遮罩
+          children:
+            - $formkit: range
+              name: overlay_opacity
+              label: 文字遮罩强度（明色模式）
+              value: 55
+              min: 0
+              max: 100
+              step: 5
+              help: 浅色主题下轮播封面的渐变遮罩强度，0 为关闭，100 为最强，默认 55
+            - $formkit: color
+              name: overlay_color
+              label: 遮罩颜色（明色模式）
+              value: "#f8fafc"
+              help: 浅色主题下遮罩的颜色，默认近白色；与上方强度配合使用
+            - $formkit: range
+              name: overlay_opacity_dark
+              label: 文字遮罩强度（暗色模式）
+              value: 55
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下轮播封面的渐变遮罩强度，0 为关闭，100 为最强，默认 55
+            - $formkit: color
+              name: overlay_color_dark
+              label: 遮罩颜色（暗色模式）
+              value: "#000000"
+              help: 深色主题下遮罩的颜色，默认黑色；与上方强度配合使用
+        - $formkit: group
+          name: behavior
+          label: 轮播行为
+          children:
+            - $formkit: postSelect
+              name: featured_posts
+              label: 精选文章列表
+              value: []
+              multiple: true
+              help: 选择要在首页轮播展示的文章，可拖拽排序
+            - $formkit: switch
+              name: autoplay
+              label: 自动轮播
+              value: true
+              help: 开启后卡片自动切换
+            - $formkit: number
+              name: interval
+              label: 轮播间隔（毫秒）
+              value: 5000
+              min: 1000
+              step: 500
+              help: 自动轮播的切换间隔时间，单位毫秒，最小 1000
+            - $formkit: number
+              name: featured_max_count
+              label: 轮播最大文章数
+              value: 5
+              min: 1
+              max: 10
+              step: 1
+              help: 回退模式下轮播最多显示的文章数量
+            - $formkit: radio
+              name: fallback
+              label: 无配置时的回退策略
               value: latest
-            - label: 显示置顶文章
-              value: pinned
-            - label: 不显示
-              value: none
+              options:
+                - label: 显示最新文章
+                  value: latest
+                - label: 显示置顶文章
+                  value: pinned
+                - label: 不显示
+                  value: none
         - $formkit: radio
           name: home_load_mode
           label: 首页加载方式
@@ -513,11 +757,6 @@ spec:
             - label: 滚动加载
               value: scroll
           help: 首页文章列表的加载方式。分页：点击翻页切换（保留轮播图）；滚动加载：滚动到底部自动加载更多（同时保留手动"查看更多文章"按钮作为兜底）
-        - $formkit: switch
-          name: mobile_carousel_cover_only
-          label: 移动端轮播图仅显示封面
-          value: false
-          help: 启用后，在移动端（≤768px）访问时轮播图只展示文章封面图片，隐藏标题、摘要、标签、按钮等文字内容，让封面图更突出；默认关闭，保持与桌面端一致的完整展示
 
     - group: sidebar
       label: 侧边栏设置
@@ -586,6 +825,11 @@ spec:
               label: 博主背景图
               value: ""
               help: 博主展示模块的背景封面图，建议深色图片配合文字效果更佳。与"博主背景色"二选一，同时设置时背景图优先
+            - $formkit: attachment
+              name: author_bg_image_dark
+              label: 博主背景图（深色模式）
+              value: ""
+              help: 深色模式下的博主展示背景图，留空则沿用明色模式的背景图；与"博主背景色"二选一，同时设置时背景图优先
             - $formkit: color
               name: author_bg_color
               label: 博主背景色
@@ -763,68 +1007,226 @@ spec:
     - group: category
       label: 分类页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在分类列表页与详情页顶部显示封面 Hero 区域；关闭后直接展示内容
-        - $formkit: attachment
-          name: categories_cover
-          label: 分类列表页封面图
-          value: ""
-          help: 分类列表页顶部 Header 区域的背景封面图，留空则显示默认渐变背景
-        - $formkit: attachment
-          name: category_cover
-          label: 分类详情页封面图
-          value: ""
-          help: 分类详情页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在分类列表页与详情页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: categories_cover
+              label: 分类列表页封面图
+              value: ""
+              help: 分类列表页顶部 Header 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: category_cover
+              label: 分类详情页封面图
+              value: ""
+              help: 分类详情页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
         - $formkit: switch
           name: category_own_cover_first
           label: 优先使用自带封面
           value: false
           help: 开启后，分类详情页优先使用分类自身设置的封面图；关闭（默认）则优先使用上方配置的"分类详情页封面图"，分类自身封面作为兜底
+        - $formkit: color
+          name: cover_filter_color
+          label: 封面滤镜颜色
+          value: "#000000"
+          help: 深色主题下为分类列表页的分类卡片封面叠加滤镜的颜色，默认黑色；强度为 0 时不起作用
+        - $formkit: range
+          name: cover_filter_opacity
+          label: 封面滤镜强度
+          value: 45
+          min: 0
+          max: 100
+          step: 5
+          help: 深色主题下分类卡片封面滤镜的强度；0 为无效果（等同关闭），100 为完全覆盖为所选颜色，默认 45
 
     - group: tag
       label: 标签页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在标签列表页与详情页顶部显示封面 Hero 区域；关闭后直接展示内容
-        - $formkit: attachment
-          name: tags_cover
-          label: 标签列表页封面图
-          value: ""
-          help: 标签列表页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
-        - $formkit: attachment
-          name: tag_cover
-          label: 标签详情页封面图
-          value: ""
-          help: 标签详情页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景；若标签本身设置了封面图则优先使用
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在标签列表页与详情页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: tags_cover
+              label: 标签列表页封面图
+              value: ""
+              help: 标签列表页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: tag_cover
+              label: 标签详情页封面图
+              value: ""
+              help: 标签详情页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景；若标签本身设置了封面图则优先使用
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
 
     - group: archive
       label: 归档页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在归档页顶部显示封面 Hero 区域；关闭后直接展示内容
-        - $formkit: attachment
-          name: archives_cover
-          label: 归档页封面图
-          value: ""
-          help: 归档页顶部 Header 区域的背景封面图，留空则显示默认渐变背景
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在归档页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: archives_cover
+              label: 归档页封面图
+              value: ""
+              help: 归档页顶部 Header 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
 
     - group: links
       label: 友情链接页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在友情链接页顶部显示封面 Hero 区域；关闭后直接展示内容
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在友情链接页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: links_cover
+              label: 友情链接页封面图
+              value: ""
+              help: 友情链接页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
         - $formkit: text
           name: links_title
           label: 页面标题
@@ -835,11 +1237,6 @@ spec:
           label: 页面副标题
           value: "与优秀的开发者们互相学习，共同进步，以下是我精心挑选的技术伙伴们"
           help: 显示在友情链接页标题下方的描述文字
-        - $formkit: attachment
-          name: links_cover
-          label: 友情链接页封面图
-          value: ""
-          help: 友情链接页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
         - $formkit: email
           name: apply_email
           label: 友链申请邮箱
@@ -898,11 +1295,51 @@ spec:
     - group: feeds
       label: RSS 资讯页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在 RSS 资讯页顶部显示封面 Hero 区域；关闭后直接展示内容
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在 RSS 资讯页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: feeds_cover
+              label: 页面封面图
+              value: ""
+              help: RSS 资讯页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
         - $formkit: text
           name: feeds_title
           label: 页面标题
@@ -913,11 +1350,6 @@ spec:
           label: 页面副标题
           value: "聚合优质信息源，掌握技术前沿动态"
           help: 显示在标题下方的描述文字
-        - $formkit: attachment
-          name: feeds_cover
-          label: 页面封面图
-          value: ""
-          help: RSS 资讯页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
         - $formkit: number
           name: feeds_page_size
           label: 每页资讯数量
@@ -944,11 +1376,51 @@ spec:
     - group: moments
       label: 瞬间页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在瞬间页顶部显示封面 Hero 区域；关闭后直接展示内容
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在瞬间页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: moments_cover
+              label: 页面封面图
+              value: ""
+              help: 瞬间页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
         - $formkit: text
           name: moments_title
           label: 页面标题
@@ -959,11 +1431,6 @@ spec:
           label: 页面副标题
           value: "记录生活点滴，分享此刻灵感"
           help: 显示在标题下方的描述文字
-        - $formkit: attachment
-          name: moments_cover
-          label: 页面封面图
-          value: ""
-          help: 瞬间页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
         - $formkit: switch
           name: show_sidebar
           label: 显示侧边栏
@@ -987,11 +1454,51 @@ spec:
     - group: photos
       label: 图库页设置
       formSchema:
-        - $formkit: switch
-          name: show_hero
-          label: 显示 Hero 区
-          value: true
-          help: 开启后在图库页顶部显示封面 Hero 区域；关闭后直接展示内容
+        - $formkit: group
+          name: hero
+          label: Hero 区
+          children:
+            - $formkit: switch
+              name: show_hero
+              label: 显示 Hero 区
+              value: true
+              help: 开启后在图库页顶部显示封面 Hero 区域；关闭后直接展示内容
+            - $formkit: attachment
+              name: photos_cover
+              label: 页面封面图
+              value: ""
+              help: 图库页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
+            - $formkit: attachment
+              name: hero_cover_dark
+              label: 深色模式 Hero 封面图
+              value: ""
+              help: 深色主题下 Hero 区域使用的封面图；留空则沿用上方浅色模式的封面图
+            - $formkit: color
+              name: hero_filter_color
+              label: Hero 封面滤镜颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的滤镜颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_filter_opacity
+              label: Hero 封面滤镜强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 封面滤镜强度；0 为关闭，100 为完全覆盖为所选颜色
+            - $formkit: color
+              name: hero_overlay_color
+              label: Hero 强调遮罩颜色
+              value: "#000000"
+              help: 深色主题下叠加在 Hero 封面上的强调遮罩颜色，强度为 0 时不起作用
+            - $formkit: range
+              name: hero_overlay_opacity
+              label: Hero 强调遮罩强度
+              value: 0
+              min: 0
+              max: 100
+              step: 5
+              help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
         - $formkit: text
           name: photos_title
           label: 页面标题
@@ -1002,11 +1509,6 @@ spec:
           label: 页面副标题
           value: "记录光影瞬间，收藏每一份美好"
           help: 显示在标题下方的描述文字
-        - $formkit: attachment
-          name: photos_cover
-          label: 页面封面图
-          value: ""
-          help: 图库页顶部 Hero 区域的背景封面图，留空则显示默认渐变背景
         - $formkit: switch
           name: photos_show_sidebar
           label: 显示侧边栏
@@ -1060,6 +1562,19 @@ spec:
           label: 显示封面缩略图
           value: true
           help: 在知识库列表卡片顶部显示封面图（未设置封面时显示占位图）与标签角标；关闭后卡片只保留标题、简介与统计信息
+        - $formkit: color
+          name: cover_filter_color
+          label: 封面滤镜颜色
+          value: "#000000"
+          help: 深色主题下为知识库卡片封面叠加滤镜的颜色，默认黑色；强度为 0 时不起作用
+        - $formkit: range
+          name: cover_filter_opacity
+          label: 封面滤镜强度
+          value: 45
+          min: 0
+          max: 100
+          step: 5
+          help: 深色主题下知识库卡片封面滤镜的强度；0 为无效果（等同关闭），100 为完全覆盖为所选颜色，默认 45
         - $formkit: switch
           name: show_footer_list
           label: 显示列表页页脚

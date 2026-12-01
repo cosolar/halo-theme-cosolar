@@ -8,17 +8,38 @@
     <div class="content-area">
       <section
         class="page-hero"
-        th:if="${theme.config?.archive?.show_hero != false}"
-        th:with="defaultCover = @{/assets/images/featured-default.png}, cover = ${!#strings.isEmpty(theme.config?.archive?.archives_cover) ? theme.config.archive.archives_cover : defaultCover}"
+        th:if="${(theme.config?.archive?.hero?.show_hero ?: theme.config?.archive?.show_hero) != false}"
+        th:with="hv = ${theme.config?.archive?.hero ?: theme.config?.archive}, darkCover = ${hv?.hero_cover_dark}, defaultCover = @{/assets/images/featured-default.png}, cover = ${!#strings.isEmpty(hv?.archives_cover) ? hv.archives_cover : defaultCover}"
+        th:style="|--hero-filter-color:${hv?.hero_filter_color != null and !#strings.isEmpty(hv.hero_filter_color) ? hv.hero_filter_color : '#000000'};--hero-filter-opacity:${(hv?.hero_filter_opacity ?: 0) + '%'};--hero-overlay-color:${hv?.hero_overlay_color != null and !#strings.isEmpty(hv.hero_overlay_color) ? hv.hero_overlay_color : '#000000'};--hero-overlay-opacity:${(hv?.hero_overlay_opacity ?: 0) + '%'}|"
       >
-        <div class="page-hero-bg" th:if="${cover != null and !#strings.isEmpty(cover)}">
-          <img th:src="${cover}" alt="" loading="lazy" />
+        <div
+          class="page-hero-bg"
+          th:if="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+          th:classappend="${darkCover != null and !#strings.isEmpty(darkCover)} ? 'has-dark-cover'"
+        >
+          <img
+            class="hero-cover-light"
+            th:if="${cover != null and !#strings.isEmpty(cover)}"
+            th:src="${cover}"
+            alt=""
+            loading="lazy"
+          />
+          <img
+            class="hero-cover-dark"
+            th:if="${darkCover != null and !#strings.isEmpty(darkCover)}"
+            th:src="${darkCover}"
+            alt=""
+            loading="lazy"
+          />
         </div>
         <div
           class="page-hero-bg--fallback"
-          th:unless="${cover != null and !#strings.isEmpty(cover)}"
+          th:unless="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
         ></div>
-        <div class="page-hero-overlay" th:if="${cover != null and !#strings.isEmpty(cover)}"></div>
+        <div
+          class="page-hero-overlay"
+          th:if="${(cover != null and !#strings.isEmpty(cover)) or (darkCover != null and !#strings.isEmpty(darkCover))}"
+        ></div>
         <div class="page-hero-inner">
           <span class="page-hero-eyebrow">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
