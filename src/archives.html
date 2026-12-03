@@ -47,8 +47,22 @@
             </svg>
             <span>归档</span>
           </span>
-          <h1>文章归档</h1>
-          <p class="page-hero-desc">
+          <h1
+            th:text="${theme.config?.archive?.archive_title != null and !#strings.isEmpty(theme.config.archive.archive_title) ? theme.config.archive.archive_title : '文章归档'}"
+          >
+            文章归档
+          </h1>
+          <p
+            class="page-hero-desc"
+            th:if="${theme.config?.archive?.archive_subtitle != null and !#strings.isEmpty(theme.config.archive.archive_subtitle)}"
+            th:text="${theme.config.archive.archive_subtitle}"
+          >
+            共 0 篇文章，按时间归档
+          </p>
+          <p
+            class="page-hero-desc"
+            th:unless="${theme.config?.archive?.archive_subtitle != null and !#strings.isEmpty(theme.config.archive.archive_subtitle)}"
+          >
             共 <span th:text="${archives.total}"></span> 篇文章，按时间归档
           </p>
         </div>

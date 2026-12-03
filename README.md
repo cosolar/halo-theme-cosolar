@@ -10,7 +10,7 @@
 
 [![Halo](https://img.shields.io/badge/Halo-%3E%3D2.26-10B981?style=flat-square)](https://halo.run)
 [![License](https://img.shields.io/badge/License-GPL--3.0-10B981?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.1.14-10B981?style=flat-square)](https://github.com/cosolar/halo-theme-cosolar/releases)
+[![Version](https://img.shields.io/badge/Version-1.1.15-10B981?style=flat-square)](https://github.com/cosolar/halo-theme-cosolar/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-Next-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 
@@ -35,6 +35,7 @@
 - 🌌 **5 种 Canvas 动态背景** — 内置粒子 / 星空等动态渲染背景，粒子数随屏幕尺寸自适应（≤80 粒子 / ≤150 星），或随时切回静态背景图。
 - 🔤 **双图标库 + 离线友好** — Iconify（默认，按需加载）与 iconfont 双模式；导航 / 分类 / 标签等内置 SVG 图标已本地化，配合本地字体即可完全离线部署。
 - 👤 **深度可定制登录页** — 左右分栏布局，品牌区占比、遮罩层开关、渐变主色与透明度（明暗双模各自可配）全部后台可调；主题色防闪烁。
+- 🧩 **关于我 / 个人主页** — 瀑布流卡片布局：背景 Hero、3D 玻璃卡片，卡片顺序可拖动调整，每张卡片可配置高度、跨列与内容（技术栈、作品、经历、荣誉等），移动端自动单列适配。
 - 🔗 **友链 / RSS / 图库三大扩展页** — 友链页含分组筛选、实时搜索、在线 / 回链状态徽章与邮件申请 CTA；RSS 资讯页三栏聚合订阅动态；图库页照片墙支持分组浏览与登录态可控的上传 / 删除权限。
 - 📚 **知识库阅读体验** — 配合 MiniDocs 插件：列表页含统计看板、标签 / 创建者筛选、四种排序与卡片 / 列表双视图；阅读页为「文档树 + 正文 + 大纲」三栏布局，两侧栏宽度可拖拽，支持大纲收起、阅读位置记忆、mermaid 图切换 / 放大、匿名点赞与链接分享。
 
@@ -69,7 +70,7 @@ pnpm build            # 产物：templates/ 目录 + halo-theme-cosolar-<version
 
 ## ⚙️ 配置
 
-主题配置集中在 **Halo 后台 → 主题管理 → halo-theme-cosolar → 设置**，按分组管理：基础 / 页脚 / 主题样式 / 文章页 / 博主信息 / 首页轮播 / 侧边栏 / 分类 / 标签 / 归档 / 友链 / RSS / 瞬间 / 图库 / 知识库 / 页面背景 / 登录页。
+主题配置集中在 **Halo 后台 → 主题管理 → halo-theme-cosolar → 设置**，按分组管理：基础 / 页脚 / 主题样式 / 文章页 / 博主信息 / 首页轮播 / 侧边栏 / 分类 / 标签 / 归档 / 友链 / RSS / 瞬间 / 图库 / 知识库 / 关于我 / 页面背景 / 登录页。
 
 每个字段的类型、默认值、取值范围与配置建议见 [配置手册（usage-guide.md）](docs/usage-guide.md)。
 

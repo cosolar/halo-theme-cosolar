@@ -1,0 +1,970 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${theme.config?.about?.page_title ?: '关于我'} - ${site.title}|">关于我</title>
+    <link rel="stylesheet" href="./css/about.css" />
+    <script type="module" src="./js/about.ts"></script>
+  </template>
+
+  <div
+    class="about-page"
+    th:if="${theme.config?.about?.show_page != false}"
+    th:with="
+      heroTitleRaw=${theme.config?.about?.hero?.title},
+      heroTitle=${(heroTitleRaw != null and !#strings.isEmpty(heroTitleRaw)) ? heroTitleRaw : (theme.config?.social?.author_name ?: site.title)},
+      heroSubtitleRaw=${theme.config?.about?.hero?.subtitle},
+      heroSubtitle=${(heroSubtitleRaw != null and !#strings.isEmpty(heroSubtitleRaw)) ? heroSubtitleRaw : (theme.config?.social?.author_bio ?: '')},
+      heroRoles=${theme.config?.about?.hero?.roles},
+      heroExp=${theme.config?.about?.hero?.experience},
+      heroLocationRaw=${theme.config?.about?.hero?.location},
+      heroLocation=${(heroLocationRaw != null and !#strings.isEmpty(heroLocationRaw)) ? heroLocationRaw : (theme.config?.social?.author_location ?: '')},
+      avatar=${theme.config?.social?.author_avatar},
+      cfgAbout=${(theme.config?.about?.cards ?: {}).?[card == 'about']},
+      cfgSkills=${(theme.config?.about?.cards ?: {}).?[card == 'skills']},
+      cfgProjects=${(theme.config?.about?.cards ?: {}).?[card == 'projects']},
+      cfgWorks=${(theme.config?.about?.cards ?: {}).?[card == 'works']},
+      cfgEdu=${(theme.config?.about?.cards ?: {}).?[card == 'education']},
+      cfgHonors=${(theme.config?.about?.cards ?: {}).?[card == 'honors']},
+      cfgTimeline=${(theme.config?.about?.cards ?: {}).?[card == 'timeline']},
+      cfgPosts=${(theme.config?.about?.cards ?: {}).?[card == 'posts']},
+      cfgContact=${(theme.config?.about?.cards ?: {}).?[card == 'contact']},
+      bioRaw=${#lists.size(cfgAbout) > 0 ? cfgAbout[0].bio : null},
+      bio=${(bioRaw != null and !#strings.isEmpty(bioRaw)) ? bioRaw : (theme.config?.social?.author_bio ?: '')},
+      hobbies=${#lists.size(cfgAbout) > 0 ? cfgAbout[0].hobbies : null},
+      aboutTags=${hobbies},
+      websiteRaw=${#lists.size(cfgAbout) > 0 ? cfgAbout[0].website : null},
+      website=${(websiteRaw != null and !#strings.isEmpty(websiteRaw)) ? websiteRaw : (theme.config?.social?.author_website ?: '')},
+      hasArt=${#lists.size(cfgAbout) > 0 and cfgAbout[0].art_image != null and !#strings.isEmpty(cfgAbout[0].art_image)},
+      artImage=${#lists.size(cfgAbout) > 0 ? cfgAbout[0].art_image : null},
+      hasHeroArt=${theme.config?.about?.hero?.art_image != null and !#strings.isEmpty(theme.config?.about?.hero?.art_image)},
+      skills=${#lists.size(cfgSkills) > 0 ? cfgSkills[0].skills_list : null},
+      projects=${#lists.size(cfgProjects) > 0 ? cfgProjects[0].projects_list : null},
+      works=${#lists.size(cfgWorks) > 0 ? cfgWorks[0].works_list : null},
+      edu=${#lists.size(cfgEdu) > 0 ? cfgEdu[0].education_list : null},
+      honors=${#lists.size(cfgHonors) > 0 ? cfgHonors[0].honors_list : null},
+      timeline=${#lists.size(cfgTimeline) > 0 ? cfgTimeline[0].timeline_list : null},
+      socialLinks=${theme.config?.social?.author_social_links},
+      postStat=${postFinder.list({page: 1, size: 1})},
+      postsShow=${#lists.size(cfgPosts) > 0 ? (cfgPosts[0].posts_show ?: true) : true},
+      postsCount=${#lists.size(cfgPosts) > 0 ? (cfgPosts[0].posts_count ?: 3) : 3},
+      latestPosts=${postsShow != false ? postFinder.list({page: 1, size: postsCount, sort: {'spec.publishTime,desc'}}).items : null},
+      projectTotal=${projects != null ? #lists.size(projects) : 0},
+      skillTotal=${skills != null ? #lists.size(skills) : 0},
+      joinDate=${theme.config?.social?.author_join_date},
+      email=${#lists.size(cfgContact) > 0 ? cfgContact[0].contact_email : null},
+      wechat=${#lists.size(cfgContact) > 0 ? cfgContact[0].contact_wechat : null},
+      contactNote=${#lists.size(cfgContact) > 0 ? cfgContact[0].contact_note : null},
+      showSocial=${#lists.size(cfgContact) > 0 ? (cfgContact[0].contact_show_social ?: true) : true},
+      showStats=${theme.config?.about?.hero?.show_stats != false},
+      card3d=${theme.config?.about?.scene?.enabled != false},
+      cardTilt=${theme.config?.about?.scene?.hover_tilt != false},
+      cardExpand=${theme.config?.about?.scene?.click_expand != false},
+      cardOpacity=${theme.config?.about?.scene?.card_opacity ?: 78},
+      cardBlur=${theme.config?.about?.scene?.card_blur ?: 20},
+      bgLight=${theme.config?.about?.background?.light},
+      bgDarkRaw=${theme.config?.about?.background?.dark},
+      bgDark=${(bgDarkRaw != null and !#strings.isEmpty(bgDarkRaw)) ? bgDarkRaw : bgLight},
+      hasCustomBg=${((theme.config?.about?.background?.light) != null and !#strings.isEmpty(theme.config?.about?.background?.light)) or ((theme.config?.about?.background?.dark) != null and !#strings.isEmpty(theme.config?.about?.background?.dark))},
+      carouselOn=${theme.config?.about?.carousel?.enabled != false},
+      carouselList=${theme.config?.about?.carousel?.list},
+      carouselInterval=${theme.config?.about?.carousel?.interval ?: 5},
+      heroFit=${theme.config?.about?.carousel?.fit ?: 'cover'},
+      heroSlides=${carouselOn and carouselList != null and #lists.size(carouselList) > 0},
+      hAboutRaw=${#strings.toString(theme.config?.about?.card_height?.about ?: 0)},
+      hSkillsRaw=${#strings.toString(theme.config?.about?.card_height?.skills ?: 0)},
+      hProjectsRaw=${#strings.toString(theme.config?.about?.card_height?.projects ?: 0)},
+      hWorksRaw=${#strings.toString(theme.config?.about?.card_height?.works ?: 0)},
+      hEduRaw=${#strings.toString(theme.config?.about?.card_height?.education ?: 0)},
+      hHonorsRaw=${#strings.toString(theme.config?.about?.card_height?.honors ?: 0)},
+      hTimelineRaw=${#strings.toString(theme.config?.about?.card_height?.timeline ?: 0)},
+      hPostsRaw=${#strings.toString(theme.config?.about?.card_height?.posts ?: 0)},
+      hContactRaw=${#strings.toString(theme.config?.about?.card_height?.contact ?: 0)},
+      hAboutPx=${(#strings.isEmpty(hAboutRaw) or #strings.equals(hAboutRaw, '0')) ? 'auto' : hAboutRaw + 'px'},
+      hSkillsPx=${(#strings.isEmpty(hSkillsRaw) or #strings.equals(hSkillsRaw, '0')) ? 'auto' : hSkillsRaw + 'px'},
+      hProjectsPx=${(#strings.isEmpty(hProjectsRaw) or #strings.equals(hProjectsRaw, '0')) ? 'auto' : hProjectsRaw + 'px'},
+      hWorksPx=${(#strings.isEmpty(hWorksRaw) or #strings.equals(hWorksRaw, '0')) ? 'auto' : hWorksRaw + 'px'},
+      hEduPx=${(#strings.isEmpty(hEduRaw) or #strings.equals(hEduRaw, '0')) ? 'auto' : hEduRaw + 'px'},
+      hHonorsPx=${(#strings.isEmpty(hHonorsRaw) or #strings.equals(hHonorsRaw, '0')) ? 'auto' : hHonorsRaw + 'px'},
+      hTimelinePx=${(#strings.isEmpty(hTimelineRaw) or #strings.equals(hTimelineRaw, '0')) ? 'auto' : hTimelineRaw + 'px'},
+      hPostsPx=${(#strings.isEmpty(hPostsRaw) or #strings.equals(hPostsRaw, '0')) ? 'auto' : hPostsRaw + 'px'},
+      hContactPx=${(#strings.isEmpty(hContactRaw) or #strings.equals(hContactRaw, '0')) ? 'auto' : hContactRaw + 'px'}"
+    th:classappend="${hasCustomBg} ? ' about-page--custom-bg'"
+    th:attr="data-card3d=${card3d},data-card-tilt=${cardTilt},data-card-expand=${cardExpand},data-hero-fit=${heroFit}"
+    th:style="|${(bgLight != null and !#strings.isEmpty(bgLight)) ? '--about-bg-light:url(' + bgLight + ');' : ''}${(bgDark != null and !#strings.isEmpty(bgDark)) ? '--about-bg-dark:url(' + bgDark + ');' : ''}--about-card-alpha:${cardOpacity}%;--about-card-blur:${cardBlur}px;|"
+  >
+    <!-- ===== 2D 浮空岛背景：整页固定铺底，所有板块悬浮其上 ===== -->
+    <div class="about-world" aria-hidden="true"></div>
+
+    <!-- ===== Hero：顶部介绍 ===== -->
+    <section class="about-hero about-hero--slides about-reveal" th:if="${heroSlides}">
+      <div class="about-hero-deco" aria-hidden="true">
+        <span class="about-blob about-blob--1"></span>
+        <span class="about-blob about-blob--2"></span>
+        <span class="about-grid-lines"></span>
+      </div>
+
+      <!-- 首屏 Hero 背景轮播 -->
+      <div
+        class="about-hero-slides"
+        th:if="${heroSlides}"
+        th:attr="data-interval=${carouselInterval}"
+        aria-label="首屏背景轮播"
+      >
+        <div
+          class="about-hero-slide"
+          th:each="slide,iter : ${carouselList}"
+          th:classappend="${iter.index == 0} ? ' is-active'"
+        >
+          <div
+            class="about-hero-slide-media"
+            th:if="${slide.image != null and !#strings.isEmpty(slide.image)}"
+            th:style="'background-image:url(' + ${slide.image} + ')'"
+          ></div>
+          <div
+            class="about-hero-slide-media about-hero-slide-media--empty"
+            th:unless="${slide.image != null and !#strings.isEmpty(slide.image)}"
+            aria-hidden="true"
+          ></div>
+          <a
+            class="about-hero-slide-hit"
+            th:if="${slide.link != null and !#strings.isEmpty(slide.link)}"
+            th:href="${slide.link}"
+            target="_blank"
+            rel="noopener"
+            th:aria-label="${slide.title != null and !#strings.isEmpty(slide.title) ? slide.title : '打开轮播链接'}"
+          ></a>
+        </div>
+      </div>
+
+      <div
+        class="about-hero-slider-ui"
+        th:if="${heroSlides and #lists.size(carouselList) > 1}"
+        aria-label="首屏轮播控制"
+      >
+        <button class="about-hero-nav about-hero-nav--prev" type="button" aria-label="上一张">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="about-hero-nav about-hero-nav--next" type="button" aria-label="下一张">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <div class="about-hero-dots">
+          <button
+            class="about-hero-dot"
+            type="button"
+            th:each="slide,iter : ${carouselList}"
+            th:classappend="${iter.index == 0} ? ' is-active'"
+            th:attr="data-index=${iter.index},aria-label=|第 ${iter.index + 1} 张|"
+          ></button>
+        </div>
+      </div>
+
+      <a class="about-hero-scroll" href="#about-intro" aria-label="向下滚动查看个人信息">
+        <span class="about-hero-scroll-rail" aria-hidden="true">
+          <span class="about-hero-scroll-dot"></span>
+        </span>
+        <span class="about-hero-scroll-label">向下滚动</span>
+      </a>
+    </section>
+
+    <!-- ===== 个人信息 ===== -->
+    <section class="about-intro about-reveal" id="about-intro" aria-label="个人信息">
+      <div class="about-intro-art" aria-hidden="true">
+        <img
+          th:if="${hasHeroArt}"
+          th:src="${theme.config.about.hero.art_image}"
+          alt=""
+          loading="lazy"
+        />
+        <img
+          th:if="${!hasHeroArt}"
+          src="/assets/images/about-character.webp"
+          alt=""
+          loading="lazy"
+        />
+      </div>
+      <div class="about-hero-inner">
+        <div class="about-hero-text">
+          <p
+            class="about-eyebrow"
+            th:if="${theme.config?.about?.hero?.greeting != null and !#strings.isEmpty(theme.config.about.hero.greeting)}"
+          >
+            <span class="about-eyebrow-dot"></span>
+            <span th:text="${theme.config.about.hero.greeting}">你好，我是</span>
+          </p>
+          <h1 class="about-hero-title">
+            <span class="about-hero-title-text" th:text="${heroTitle}">博主昵称</span>
+          </h1>
+          <p
+            class="about-hero-subtitle"
+            th:if="${heroSubtitle != null and !#strings.isEmpty(heroSubtitle)}"
+            th:text="${heroSubtitle}"
+          ></p>
+
+          <div class="about-roles" th:if="${heroRoles != null and #lists.size(heroRoles) > 0}">
+            <span
+              class="about-role"
+              th:each="role : ${heroRoles}"
+              th:if="${role != null and !#strings.isEmpty(role)}"
+              th:text="${role}"
+            ></span>
+          </div>
+
+          <div class="about-hero-meta">
+            <span
+              class="about-meta-item"
+              th:if="${heroLocation != null and !#strings.isEmpty(heroLocation)}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span th:text="${heroLocation}">中国 · 上海</span>
+            </span>
+            <span class="about-meta-item" th:if="${heroExp != null and !#strings.isEmpty(heroExp)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span th:text="${heroExp}">5 年开发经验</span>
+            </span>
+            <span
+              class="about-meta-item"
+              th:if="${joinDate != null and !#strings.isEmpty(joinDate)}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"></path>
+              </svg>
+              <span th:text="|${joinDate} 加入|">2023 开始记录</span>
+            </span>
+          </div>
+
+          <div class="about-hero-actions">
+            <a class="about-btn about-btn--primary" href="#contact">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              联系我
+            </a>
+            <a class="about-btn about-btn--ghost" th:href="@{${site.routes.archivesUri}}">
+              查看博客
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="about-hero-side">
+          <div class="about-avatar-wrap">
+            <span class="about-avatar-ring" aria-hidden="true"></span>
+            <div class="about-avatar">
+              <img
+                th:if="${avatar != null and !#strings.isEmpty(avatar)}"
+                th:src="${avatar}"
+                th:alt="${heroTitle}"
+              />
+              <span
+                th:unless="${avatar != null and !#strings.isEmpty(avatar)}"
+                class="about-avatar-fallback"
+                th:text="${#strings.length(heroTitle) > 0 ? heroTitle.substring(0, 1) : 'B'}"
+              ></span>
+            </div>
+          </div>
+
+          <div class="about-stat-card" th:if="${showStats}">
+            <div class="about-stat">
+              <span
+                class="about-stat-num"
+                th:attr="data-count=${postStat.total}"
+                th:text="${postStat.total}"
+                >0</span
+              >
+              <span class="about-stat-label">篇文章</span>
+            </div>
+            <div class="about-stat">
+              <span
+                class="about-stat-num"
+                th:attr="data-count=${projectTotal}"
+                th:text="${projectTotal}"
+                >0</span
+              >
+              <span class="about-stat-label">个项目</span>
+            </div>
+            <div class="about-stat">
+              <span
+                class="about-stat-num"
+                th:attr="data-count=${skillTotal}"
+                th:text="${skillTotal}"
+                >0</span
+              >
+              <span class="about-stat-label">项技能</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 快捷导航 ===== -->
+    <nav class="about-nav about-reveal" aria-label="页面导航">
+      <a class="about-nav-link" href="#about">自我介绍</a>
+      <a class="about-nav-link" href="#skills" th:if="${skills != null and #lists.size(skills) > 0}"
+        >技术栈</a
+      >
+      <a
+        class="about-nav-link"
+        href="#projects"
+        th:if="${projects != null and #lists.size(projects) > 0}"
+        >我的作品</a
+      >
+      <a
+        class="about-nav-link"
+        href="#experience"
+        th:if="${works != null and #lists.size(works) > 0}"
+        >工作经历</a
+      >
+      <a
+        class="about-nav-link"
+        href="#timeline"
+        th:if="${timeline != null and #lists.size(timeline) > 0}"
+        >时间轴</a
+      >
+      <a class="about-nav-link" href="#contact">联系方式</a>
+    </nav>
+
+    <!-- 卡片排序与尺寸配置：由 about.ts 读取并应用 -->
+    <div id="about-card-config" hidden>
+      <span
+        th:each="c : ${theme.config?.about?.cards}"
+        th:attr="data-card=${c.card},data-height=${c.height},data-span=${c.span}"
+      ></span>
+    </div>
+
+    <!-- ===== Bento 卡片区 ===== -->
+    <div class="about-grid">
+      <!-- 关于我 -->
+      <article
+        class="about-card about-card--about about-reveal"
+        id="about"
+        data-card-key="about"
+        th:style="|height:${hAboutPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_about ?: '1'}"
+      >
+        <div class="about-me">
+          <div class="about-me-main">
+            <header class="about-card-head">
+              <span class="about-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <div>
+                <h2>自我介绍</h2>
+                <p class="about-card-sub">Introduction</p>
+              </div>
+            </header>
+
+            <div class="about-card-body about-me-body">
+              <p
+                class="about-bio"
+                th:if="${bio != null and !#strings.isEmpty(bio)}"
+                th:text="${bio}"
+              ></p>
+              <p
+                class="about-bio about-bio--empty"
+                th:unless="${bio != null and !#strings.isEmpty(bio)}"
+              >
+                还没有填写介绍，可在后台「关于我页面 → 关于我」补充。
+              </p>
+
+              <div
+                class="about-me-tags"
+                th:if="${aboutTags != null and #lists.size(aboutTags) > 0}"
+              >
+                <span
+                  class="about-me-tag"
+                  th:each="tag, stat : ${aboutTags}"
+                  th:if="${tag != null and !#strings.isEmpty(tag)}"
+                >
+                  <svg
+                    th:if="${stat.index % 3 == 0}"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                  <svg
+                    th:if="${stat.index % 3 == 1}"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    ></path>
+                  </svg>
+                  <svg
+                    th:if="${stat.index % 3 == 2}"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                  <span th:text="${tag}"></span>
+                </span>
+              </div>
+
+              <div
+                class="about-me-meta"
+                th:if="${(heroLocation != null and !#strings.isEmpty(heroLocation)) or (heroExp != null and !#strings.isEmpty(heroExp))}"
+              >
+                <span
+                  class="about-info"
+                  th:if="${heroLocation != null and !#strings.isEmpty(heroLocation)}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span th:text="${heroLocation}"></span>
+                </span>
+                <span class="about-info" th:if="${heroExp != null and !#strings.isEmpty(heroExp)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span th:text="${heroExp}"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-me-art" aria-hidden="true">
+            <img th:if="${hasArt}" th:src="${artImage}" alt="" loading="lazy" />
+            <img th:if="${!hasArt}" src="/assets/images/about-tree.webp" alt="" loading="lazy" />
+          </div>
+        </div>
+      </article>
+
+      <!-- 技术栈 -->
+      <article
+        class="about-card about-card--skills about-reveal"
+        id="skills"
+        data-card-key="skills"
+        th:if="${skills != null and #lists.size(skills) > 0}"
+        th:style="|height:${hSkillsPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_skills ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </span>
+          <div>
+            <h2>技术栈</h2>
+            <p class="about-card-sub">Tech Stack</p>
+          </div>
+        </header>
+        <div class="about-card-body">
+          <div class="about-skills">
+            <div
+              class="about-skill"
+              th:each="skill : ${skills}"
+              th:with="hasLevel=${skill.level != null and skill.level != '' and skill.level != 0 and skill.level != '0'}"
+              th:classappend="${hasLevel} ? '' : ' about-skill--bare'"
+            >
+              <div class="about-skill-top">
+                <span
+                  class="about-skill-icon"
+                  th:with="
+                    iconImage=${skill.icon_image},
+                    hasIconImage=${skill.icon_image != null and !#strings.isEmpty(skill.icon_image)},
+                    iconIsIconfont=${skill.icon != null and !#strings.isEmpty(skill.icon) and #strings.startsWith(skill.icon, 'iconfont')}
+                  "
+                >
+                  <img th:if="${hasIconImage}" th:src="${iconImage}" alt="" loading="lazy" />
+                  <iconify-icon
+                    th:if="${!hasIconImage and skill.icon != null and !#strings.isEmpty(skill.icon) and !iconIsIconfont}"
+                    th:icon="${skill.icon}"
+                    inline
+                  ></iconify-icon>
+                  <i
+                    th:if="${!hasIconImage and skill.icon != null and !#strings.isEmpty(skill.icon) and iconIsIconfont}"
+                    th:class="${skill.icon}"
+                  ></i>
+                  <svg
+                    th:if="${!hasIconImage and (skill.icon == null or #strings.isEmpty(skill.icon))}"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                </span>
+                <span class="about-skill-name" th:text="${skill.name}">Java</span>
+                <span
+                  class="about-skill-level"
+                  th:if="${hasLevel}"
+                  th:text="|${skill.level}%|"
+                ></span>
+              </div>
+              <div class="about-skill-bar" th:if="${hasLevel}">
+                <span th:style="'width:' + ${skill.level} + '%'"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 我的作品 -->
+      <article
+        class="about-card about-card--projects about-reveal"
+        id="projects"
+        data-card-key="projects"
+        th:if="${projects != null and #lists.size(projects) > 0}"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_projects ?: '1'}"
+        th:style="|height:${hProjectsPx}|"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+              ></path>
+            </svg>
+          </span>
+          <div>
+            <h2>我的作品</h2>
+            <p class="about-card-sub">Featured Works</p>
+          </div>
+          <button class="about-card-link about-works-more" type="button">
+            查看全部
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </header>
+        <div class="about-card-body">
+          <div class="about-projects">
+            <button
+              class="about-project"
+              type="button"
+              th:each="project : ${projects}"
+              th:attr="data-name=${project.name},data-desc=${project.desc},data-url=${project.url},data-tags=${project.tags},data-status=${project.status},data-stars=${project.stars},data-cover=${project.cover},data-initial=${project.name != null and !#strings.isEmpty(project.name) ? project.name.substring(0, 1) : 'P'}"
+            >
+              <div
+                class="about-project-cover"
+                th:if="${project.cover != null and !#strings.isEmpty(project.cover)}"
+                th:style="'background-image:url(' + ${project.cover} + ')'"
+              >
+                <span
+                  class="about-project-status"
+                  th:if="${project.status != null and !#strings.isEmpty(project.status)}"
+                  th:text="${project.status}"
+                ></span>
+              </div>
+              <div
+                class="about-project-cover about-project-cover--empty"
+                th:unless="${project.cover != null and !#strings.isEmpty(project.cover)}"
+              >
+                <span
+                  th:text="${project.name != null and !#strings.isEmpty(project.name) ? project.name.substring(0, 1) : 'P'}"
+                  >P</span
+                >
+                <span
+                  class="about-project-status"
+                  th:if="${project.status != null and !#strings.isEmpty(project.status)}"
+                  th:text="${project.status}"
+                ></span>
+              </div>
+              <div class="about-project-body">
+                <h3 th:text="${project.name}">项目名称</h3>
+                <p
+                  th:if="${project.desc != null and !#strings.isEmpty(project.desc)}"
+                  th:text="${project.desc}"
+                ></p>
+                <div class="about-project-foot">
+                  <div
+                    class="about-project-tags"
+                    th:with="tagArr=${project.tags != null and !#strings.isEmpty(project.tags) ? #strings.arraySplit(project.tags, ',') : null}"
+                  >
+                    <span
+                      th:if="${tagArr != null}"
+                      th:each="tg : ${tagArr}"
+                      th:text="${#strings.trim(tg)}"
+                    ></span>
+                  </div>
+                  <span
+                    class="about-project-stars"
+                    th:if="${project.stars != null and !#strings.isEmpty(project.stars)}"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                      ></path>
+                    </svg>
+                    <span th:text="${project.stars}"></span>
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 工作经历 -->
+      <article
+        class="about-card about-card--works about-reveal"
+        id="experience"
+        data-card-key="works"
+        th:if="${works != null and #lists.size(works) > 0}"
+        th:style="|height:${hWorksPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_works ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </span>
+          <div>
+            <h2>工作经历</h2>
+            <p class="about-card-sub">Experience</p>
+          </div>
+        </header>
+        <div class="about-card-body">
+          <div class="about-works">
+            <div class="about-work" th:each="work : ${works}">
+              <span class="about-work-dot" aria-hidden="true"></span>
+              <div class="about-work-head">
+                <h3 th:text="${work.company}">公司</h3>
+                <span
+                  class="about-work-period"
+                  th:if="${work.period != null and !#strings.isEmpty(work.period)}"
+                  th:text="${work.period}"
+                ></span>
+              </div>
+              <p
+                class="about-work-role"
+                th:if="${work.role != null and !#strings.isEmpty(work.role)}"
+                th:text="${work.role}"
+              ></p>
+              <p
+                class="about-work-desc"
+                th:if="${work.desc != null and !#strings.isEmpty(work.desc)}"
+                th:text="${work.desc}"
+              ></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 教育经历 -->
+      <article
+        class="about-card about-card--edu about-reveal"
+        id="education"
+        data-card-key="education"
+        th:if="${edu != null and #lists.size(edu) > 0}"
+        th:style="|height:${hEduPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_education ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>
+            </svg>
+          </span>
+          <div>
+            <h2>教育经历</h2>
+            <p class="about-card-sub">Education</p>
+          </div>
+        </header>
+        <div class="about-card-body">
+          <div class="about-edu-list">
+            <div class="about-edu" th:each="item : ${edu}">
+              <div class="about-edu-head">
+                <h3 th:text="${item.school}">学校</h3>
+                <span
+                  th:if="${item.period != null and !#strings.isEmpty(item.period)}"
+                  th:text="${item.period}"
+                ></span>
+              </div>
+              <p
+                class="about-edu-major"
+                th:if="${item.major != null and !#strings.isEmpty(item.major)}"
+                th:text="${item.major}"
+              ></p>
+              <p
+                class="about-edu-desc"
+                th:if="${item.desc != null and !#strings.isEmpty(item.desc)}"
+                th:text="${item.desc}"
+              ></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 荣誉成就 -->
+      <article
+        class="about-card about-card--honors about-reveal"
+        id="honors"
+        data-card-key="honors"
+        th:if="${honors != null and #lists.size(honors) > 0}"
+        th:style="|height:${hHonorsPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_honors ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="6"></circle>
+              <path d="M15.5 13.5L17 22l-5-3-5 3 1.5-8.5"></path>
+            </svg>
+          </span>
+          <div>
+            <h2>荣誉成就</h2>
+            <p class="about-card-sub">Honors</p>
+          </div>
+        </header>
+        <div class="about-card-body">
+          <ul class="about-honor-list">
+            <li th:each="honor : ${honors}">
+              <span class="about-honor-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"></path>
+                </svg>
+              </span>
+              <span th:if="${honor != null and !#strings.isEmpty(honor)}" th:text="${honor}"></span>
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 时间轴 -->
+      <article
+        class="about-card about-card--timeline about-reveal"
+        id="timeline"
+        data-card-key="timeline"
+        th:if="${timeline != null and #lists.size(timeline) > 0}"
+        th:style="|height:${hTimelinePx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_timeline ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+          <div>
+            <h2>我的历程</h2>
+            <p class="about-card-sub">Timeline</p>
+          </div>
+        </header>
+        <div class="about-card-body">
+          <div class="about-timeline">
+            <div class="about-timeline-item" th:each="node : ${timeline}">
+              <span class="about-timeline-year" th:text="${node.year}">2024</span>
+              <h3 th:text="${node.title}">标题</h3>
+              <p
+                th:if="${node.desc != null and !#strings.isEmpty(node.desc)}"
+                th:text="${node.desc}"
+              ></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 最新文章 -->
+      <article
+        class="about-card about-card--posts about-reveal"
+        id="posts"
+        data-card-key="posts"
+        th:if="${latestPosts != null and #lists.size(latestPosts) > 0}"
+        th:classappend="${hPostsPx != 'auto'} ? ' about-card--fixed'"
+        th:style="|height:${hPostsPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_posts ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </span>
+          <div>
+            <h2>最近在写</h2>
+            <p class="about-card-sub">Latest Posts</p>
+          </div>
+          <a class="about-card-link" th:href="@{${site.routes.archivesUri}}">
+            全部文章
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </header>
+        <div class="about-card-body">
+          <div class="about-posts">
+            <a
+              class="about-post"
+              th:each="post : ${latestPosts}"
+              th:href="@{${post.status.permalink}}"
+            >
+              <div
+                class="about-post-cover"
+                th:if="${post.spec.cover != null and !#strings.isEmpty(post.spec.cover)}"
+                th:style="'background-image:url(' + ${post.spec.cover} + ')'"
+              ></div>
+              <div
+                class="about-post-cover about-post-cover--empty"
+                th:unless="${post.spec.cover != null and !#strings.isEmpty(post.spec.cover)}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+              <div class="about-post-body">
+                <h3 th:text="${post.spec.title}">文章标题</h3>
+                <p
+                  th:if="${post.status.excerpt != null and !#strings.isEmpty(post.status.excerpt)}"
+                  th:text="${post.status.excerpt}"
+                ></p>
+                <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
+              </div>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 社交与联系 -->
+      <article
+        class="about-card about-card--contact about-reveal"
+        id="contact"
+        data-card-key="contact"
+        th:style="|height:${hContactPx}|"
+        th:attr="data-span=${theme.config?.about?.card_height?.span_contact ?: '1'}"
+      >
+        <header class="about-card-head">
+          <span class="about-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              ></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+          <div>
+            <h2>联系我</h2>
+            <p class="about-card-sub">Contact</p>
+          </div>
+        </header>
+        <div class="about-card-body about-contact-body">
+          <p
+            class="about-contact-note"
+            th:if="${contactNote != null and !#strings.isEmpty(contactNote)}"
+            th:text="${contactNote}"
+          ></p>
+          <p
+            class="about-contact-note"
+            th:unless="${contactNote != null and !#strings.isEmpty(contactNote)}"
+          >
+            欢迎交流技术、开源与任何有趣的想法。
+          </p>
+
+          <div class="about-contact-actions">
+            <a
+              class="about-mail"
+              th:if="${email != null and !#strings.isEmpty(email)}"
+              th:href="'mailto:' + ${email}"
+            >
+              <span class="about-mail-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  ></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </span>
+              <span>发送邮件</span>
+              <svg
+                class="about-mail-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <p class="about-wechat" th:if="${wechat != null and !#strings.isEmpty(wechat)}">
+              <span class="about-wechat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                  ></path>
+                </svg>
+              </span>
+              <span class="about-wechat-label">微信</span>
+              <span class="about-wechat-value" th:text="${wechat}"></span>
+            </p>
+          </div>
+
+          <div
+            class="about-socials"
+            th:if="${showSocial and socialLinks != null and #lists.size(socialLinks) > 0}"
+          >
+            <a
+              class="about-social"
+              th:each="link : ${socialLinks}"
+              th:if="${link.enabled != false and ((link.icon_name != null and !#strings.isEmpty(link.icon_name)) or (link.url != null and !#strings.isEmpty(link.url)))}"
+              th:href="${(link.url != null and !#strings.isEmpty(link.url)) ? link.url : '#'}"
+              th:aria-label="${(link.name != null and !#strings.isEmpty(link.name)) ? link.name : '社交链接'}"
+              target="_blank"
+              rel="noopener"
+              th:with="iconIsIconfont=${link.icon_name != null and !#strings.isEmpty(link.icon_name) and #strings.startsWith(link.icon_name, 'iconfont')}"
+            >
+              <iconify-icon
+                th:if="${link.icon_name != null and !#strings.isEmpty(link.icon_name) and !iconIsIconfont}"
+                th:icon="${link.icon_name}"
+                inline
+              ></iconify-icon>
+              <i
+                th:if="${link.icon_name != null and !#strings.isEmpty(link.icon_name) and iconIsIconfont}"
+                th:class="${link.icon_name}"
+              ></i>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</include>

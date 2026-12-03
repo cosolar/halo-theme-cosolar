@@ -54,13 +54,28 @@
       ? site.favicon : null},
       appleIcon=${appSetting != null ? appSetting : (logoIcon != null ? logoIcon : faviconIcon)}"
   >
-    <link rel="apple-touch-icon" th:if="${appleIcon != null}" th:href="${appleIcon}" />
     <link
       rel="apple-touch-icon"
+      sizes="180x180"
+      th:if="${appleIcon != null}"
+      th:href="${appleIcon}"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
       th:unless="${appleIcon != null}"
       th:href="@{/assets/images/apple-touch-icon.png}"
     />
   </th:block>
+  <!-- 主屏名称与全屏 Web App 模式（iOS / Android） -->
+  <meta
+    name="apple-mobile-web-app-title"
+    th:content="${theme.config?.basic?.logo_text != null and !#strings.isEmpty(theme.config.basic.logo_text) ? theme.config.basic.logo_text : site.title}"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- 状态栏配色：由下方防闪烁脚本按实际主题同步，跟随系统深浅色与手动切换 -->
+  <meta name="theme-color" content="#ffffff" />
   <!-- 图标库资源加载：Iconify 默认，iconfont 可自定义 CSS -->
   <th:block th:with="iconProvider=${theme.config?.style?.icon_provider ?: 'iconify'}">
     <script
@@ -159,6 +174,45 @@
           : scheme);
       document.documentElement.setAttribute("data-theme", theme);
       document.documentElement.setAttribute("data-color-scheme", theme);
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) {
+        themeColor.setAttribute("content", theme === "dark" ? "#0f172a" : "#ffffff");
+      }
     })();
   </script>
+
+  <!-- 鼠标指针：.cur 光标包（后台「主题样式 · 鼠标指针样式」），不支持时自动回退系统指针 -->
+  <style
+    th:with="cs=${theme.config?.style?.cursor_style ?: 'none'}"
+    th:utext="${cs == 'none' or !#lists.contains({'OwO','UwU','breeze','mellow','water_01','water_02','horse','debris','overwatch','rainbow_rain','marry','black_cat','music_cat_01','music_cat_02'}, cs) ? '' :
+      'html{' + (cs == 'breeze'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/breeze/Arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/breeze/Hand.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/breeze/IBeam.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/breeze/Cross.cur') + '),zoom-in;'
+      : cs == 'black_cat'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/black_cat/normal.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/black_cat/ayuda.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/black_cat/texto.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/black_cat/precision.cur') + '),zoom-in;'
+      : cs == 'overwatch'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/overwatch/pointer.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/overwatch/link.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/overwatch/text.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/overwatch/cross.cur') + '),zoom-in;'
+      : cs == 'rainbow_rain'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/rainbow_rain/normal.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/rainbow_rain/link.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/rainbow_rain/texto.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/rainbow_rain/precision.cur') + '),zoom-in;'
+      : cs == 'marry'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/marry/arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/marry/arrow.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/marry/beam.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/marry/move.cur') + '),zoom-in;'
+        : '--cursor-default:url(' + #theme.assets('/cursor/' + cs + '/arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/' + cs + '/hand.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/' + cs + '/arrow.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/' + cs + '/arrow.cur') + '),zoom-in;') + '}'}"
+  ></style>
 </th:block>

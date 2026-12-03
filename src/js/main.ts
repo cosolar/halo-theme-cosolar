@@ -15,6 +15,10 @@ import "../css/main.css";
     html.setAttribute("data-theme", theme);
     html.setAttribute("data-color-scheme", theme);
     localStorage.setItem("cosolar-theme", theme);
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute("content", theme === "dark" ? "#0f172a" : "#ffffff");
+    }
   }
 
   themeToggle?.addEventListener("click", function () {
@@ -524,6 +528,205 @@ import "../css/main.css";
 
   initMobileBars();
 
+  // ===== 鼠标装饰特效（移动跟随 / 点击粒子）=====
+  function initCursorMove(move: string): void {
+    if (move === "none") return;
+    void import("cursor-effects").then(function (fx) {
+      switch (move) {
+        case "bubble":
+          fx.bubbleCursor();
+          break;
+        case "dot":
+          fx.followingDotCursor({ color: "#10b981" });
+          break;
+        case "trail":
+          fx.trailingCursor({ particles: 18, rate: 0.3 });
+          break;
+        case "ghost":
+          fx.ghostCursor({ randomDelay: true, minDelay: 20, maxDelay: 140 });
+          break;
+        case "snow":
+          fx.snowflakeCursor();
+          break;
+        case "fairy":
+          fx.fairyDustCursor();
+          break;
+        case "emoji":
+          fx.emojiCursor({ emoji: ["✨", "💫", "⭐", "🌟", "💚"] });
+          break;
+        case "springy":
+          fx.springyEmojiCursor({ emoji: "🫧" });
+          break;
+      }
+    });
+  }
+
+  function initCursorClick(click: string): void {
+    if (click === "none") return;
+
+    interface Particle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      life: number;
+      max: number;
+      size: number;
+      color: string;
+      kind: "dot" | "square" | "heart";
+      rot: number;
+      spin: number;
+    }
+
+    let canvas: HTMLCanvasElement | null = null;
+    let ctx: CanvasRenderingContext2D | null = null;
+    let particles: Particle[] = [];
+    let raf = 0;
+
+    function resize(): void {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function ensure(): void {
+      if (canvas) return;
+      canvas = document.createElement("canvas");
+      canvas.className = "cursor-click-fx";
+      document.body.appendChild(canvas);
+      ctx = canvas.getContext("2d");
+      resize();
+      window.addEventListener("resize", resize);
+    }
+
+    function add(x: number, y: number): void {
+      if (click === "heart") {
+        for (let i = 0; i < 6; i++) {
+          particles.push({
+            x: x + (Math.random() - 0.5) * 20,
+            y: y,
+            vx: (Math.random() - 0.5) * 1.2,
+            vy: -0.8 - Math.random() * 1.2,
+            life: 0,
+            max: 70 + Math.random() * 30,
+            size: 12 + Math.random() * 10,
+            color: ["#f43f5e", "#fb7185", "#ec4899", "#f472b6"][i % 4],
+            kind: "heart",
+            rot: 0,
+            spin: 0,
+          });
+        }
+      } else if (click === "granule") {
+        for (let i = 0; i < 26; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 5;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            max: 40 + Math.random() * 30,
+            size: 2 + Math.random() * 3,
+            color: "hsl(" + (190 + Math.random() * 80) + " 85% " + (58 + Math.random() * 14) + "%)",
+            kind: "square",
+            rot: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.3,
+          });
+        }
+      } else {
+        const hue = Math.random() * 360;
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.2 + Math.random() * 5.6;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            max: 45 + Math.random() * 40,
+            size: 1.6 + Math.random() * 1.8,
+            color:
+              "hsl(" + (hue + Math.random() * 80 - 40) + " 92% " + (60 + Math.random() * 16) + "%)",
+            kind: "dot",
+            rot: 0,
+            spin: 0,
+          });
+        }
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    function frame(): void {
+      raf = 0;
+      const c = ctx;
+      if (!canvas || !c) return;
+      c.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles = particles.filter(function (p) {
+        p.life++;
+        if (p.kind === "heart") {
+          p.x += p.vx + Math.sin(p.life / 14) * 0.35;
+          p.y += p.vy;
+        } else {
+          p.vy += click === "granule" ? 0.16 : 0.1;
+          p.vx *= 0.985;
+          p.vy *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.spin;
+        }
+        const alpha = Math.max(0, 1 - p.life / p.max);
+        if (alpha <= 0) return false;
+        c.globalAlpha = alpha;
+        c.fillStyle = p.color;
+        if (p.kind === "heart") {
+          c.save();
+          c.translate(p.x, p.y);
+          c.rotate(Math.sin(p.life / 12) * 0.12);
+          c.font = p.size + "px system-ui, sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("♥", 0, 0);
+          c.restore();
+        } else if (p.kind === "square") {
+          c.save();
+          c.translate(p.x, p.y);
+          c.rotate(p.rot);
+          c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          c.restore();
+        } else {
+          c.beginPath();
+          c.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          c.fill();
+        }
+        return true;
+      });
+      c.globalAlpha = 1;
+      if (particles.length) raf = requestAnimationFrame(frame);
+      else c.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    window.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      ensure();
+      add(e.clientX, e.clientY);
+    });
+  }
+
+  // 触屏与「跟随系统减少动效」时保持安静
+  if (
+    window.matchMedia("(pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    initCursorMove(html.dataset.cursorMove || "none");
+    initCursorClick(html.dataset.cursorClick || "none");
+  }
+
   // ===== 页脚订阅：功能待开发提示气泡 =====
   (function initSubscribeTip(): void {
     const form = document.querySelector(".footer-subscribe-form") as HTMLFormElement | null;
@@ -553,5 +756,202 @@ import "../css/main.css";
       e.preventDefault();
       showTip();
     });
+  })();
+
+  // ===== 侧边栏标签云：3D 球体旋转 =====
+  (function initTagCloud3D(): void {
+    const cloudBody = document.querySelector<HTMLElement>(".widget-tag-cloud .tag-cloud-body");
+    if (!cloudBody) return;
+    const cloudRoot = cloudBody;
+
+    const items = Array.from(cloudRoot.querySelectorAll<HTMLAnchorElement>(".tag-cloud-item"));
+    const count = items.length;
+    if (count < 6) return;
+
+    // 数量由后台「标签云显示数量」决定；数量多时整体缩小一档，缓解重叠
+    const densityScale = count > 36 ? 0.82 : count > 24 ? 0.92 : 1;
+
+    // 斐波那契球面：让标签在球面上均匀分布
+    const points = items.map(function (_, index) {
+      const phi = Math.acos(-1 + (2 * index + 1) / count);
+      const theta = Math.sqrt(count * Math.PI) * phi;
+      const sinPhi = Math.sin(phi);
+      return {
+        x: Math.cos(theta) * sinPhi,
+        y: Math.cos(phi),
+        z: Math.sin(theta) * sinPhi,
+      };
+    });
+
+    cloudBody.classList.add("is-3d");
+
+    // 按标签名散列分配 8 种色调，保证每个标签颜色固定、刷新不跳色
+    items.forEach(function (el) {
+      const text = (el.textContent || "").trim();
+      let hash = 0;
+      for (let j = 0; j < text.length; j++) {
+        hash = (hash * 31 + text.charCodeAt(j)) >>> 0;
+      }
+      el.classList.add("tag-tone-" + ((hash % 8) + 1));
+    });
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tiltX = -0.3;
+    let radius = 0;
+    let spinY = 0;
+    let paused = false;
+    let visible = true;
+
+    function measure(): void {
+      radius = Math.min(cloudRoot.clientWidth * 0.48, 118);
+    }
+
+    function render(): void {
+      const cosY = Math.cos(spinY);
+      const sinY = Math.sin(spinY);
+      const cosX = Math.cos(tiltX);
+      const sinX = Math.sin(tiltX);
+
+      for (let i = 0; i < count; i++) {
+        const point = points[i];
+        const el = items[i];
+
+        const x1 = point.x * cosY + point.z * sinY;
+        const z1 = point.z * cosY - point.x * sinY;
+        const y2 = point.y * cosX - z1 * sinX;
+        const z2 = point.y * sinX + z1 * cosX;
+
+        const depth = (z2 + 1) / 2;
+        const perspective = 0.65 + depth * 0.7;
+        const scale = (0.68 + depth * 0.42) * densityScale;
+
+        el.style.transform =
+          "translate(-50%, -50%) translate3d(" +
+          (x1 * radius * perspective).toFixed(1) +
+          "px, " +
+          (y2 * radius * 0.9).toFixed(1) +
+          "px, 0) scale(" +
+          scale.toFixed(3) +
+          ")";
+        el.style.opacity = (0.38 + depth * 0.62).toFixed(2);
+        el.style.zIndex = String(Math.round(depth * 100));
+        el.style.pointerEvents = z2 < -0.5 ? "none" : "auto";
+      }
+    }
+
+    function tick(): void {
+      if (!paused && visible) {
+        spinY += 0.004;
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    measure();
+    render();
+
+    cloudRoot.addEventListener("pointerenter", function () {
+      paused = true;
+    });
+    cloudRoot.addEventListener("pointerleave", function () {
+      paused = false;
+    });
+    document.addEventListener("visibilitychange", function () {
+      visible = !document.hidden;
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(function () {
+        measure();
+        render();
+      }).observe(cloudRoot);
+    } else {
+      window.addEventListener("resize", function () {
+        measure();
+        render();
+      });
+    }
+
+    if (!reduceMotion) requestAnimationFrame(tick);
+  })();
+
+  // ===== 全站通用 Tooltip（[data-tooltip]，单例浮层，避免被卡片 overflow 裁剪）=====
+  (function () {
+    const tip = document.createElement("div");
+    tip.className = "cosolar-tip";
+    tip.setAttribute("role", "tooltip");
+    const tipText = document.createElement("span");
+    const tipArrow = document.createElement("span");
+    tipArrow.className = "cosolar-tip-arrow";
+    tip.append(tipText, tipArrow);
+    document.body.appendChild(tip);
+
+    let current: HTMLElement | null = null;
+    let showTimer = 0;
+
+    function place(el: HTMLElement): void {
+      tipText.textContent = el.dataset.tooltip || "";
+      tip.classList.remove("is-visible", "is-bottom");
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const rect = el.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - w / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+      let top = rect.top - h - 10;
+      const below = top < 8;
+      if (below) top = rect.bottom + 10;
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+      const arrowLeft = Math.max(10, Math.min(rect.left + rect.width / 2 - left - 4, w - 18));
+      tipArrow.style.left = arrowLeft + "px";
+      if (below) tip.classList.add("is-bottom");
+      tip.classList.add("is-visible");
+    }
+
+    function show(el: HTMLElement): void {
+      current = el;
+      window.clearTimeout(showTimer);
+      showTimer = window.setTimeout(function () {
+        if (current === el && el.isConnected) place(el);
+      }, 80);
+    }
+
+    function hide(): void {
+      current = null;
+      window.clearTimeout(showTimer);
+      tip.classList.remove("is-visible");
+    }
+
+    function findTarget(e: Event): HTMLElement | null {
+      const t = e.target;
+      if (!(t instanceof Element)) return null;
+      const el = t.closest<HTMLElement>("[data-tooltip], [title]");
+      if (!el) return null;
+      // 兼容全站已有的 title 提示：首次悬停时转成统一样式，避免出现浏览器原生灰框
+      if (!el.dataset.tooltip) {
+        const nativeTip = el.getAttribute("title");
+        if (nativeTip) {
+          el.dataset.tooltip = nativeTip;
+          el.removeAttribute("title");
+        }
+      }
+      return el.dataset.tooltip ? el : null;
+    }
+
+    document.addEventListener("pointerover", function (e) {
+      const el = findTarget(e);
+      if (el && el !== current) show(el);
+    });
+    document.addEventListener("pointerout", function (e) {
+      const el = findTarget(e);
+      const to = e.relatedTarget;
+      if (el && el === current && !(to instanceof Node && el.contains(to))) hide();
+    });
+    document.addEventListener("focusin", function (e) {
+      const el = findTarget(e);
+      if (el) show(el);
+    });
+    document.addEventListener("focusout", hide);
+    window.addEventListener("scroll", hide, true);
   })();
 })();

@@ -77,6 +77,16 @@ spec:
           label: ICP 备案号
           value: ""
           help: 如：京ICP备XXXXXXXX号
+        - $formkit: text
+          name: police_icp
+          label: 公安备案号
+          value: ""
+          help: 如：京公网安备11010502000000号；留空则不显示
+        - $formkit: url
+          name: police_url
+          label: 公安备案链接
+          value: ""
+          help: 点击公安备案号跳转的地址，一般填 https://beian.mps.gov.cn/#/query/webSearch?code=备案编号；留空则跳转公安备案查询首页
         - $formkit: attachment
           name: logo_image
           label: 页脚 Logo 图片
@@ -265,6 +275,80 @@ spec:
               value: light
             - label: 暗色
               value: dark
+        - $formkit: select
+          name: cursor_style
+          label: 鼠标指针样式
+          value: none
+          options:
+            - value: none
+              label: 关闭
+            - value: OwO
+              label: OwO
+            - value: UwU
+              label: UwU
+            - value: breeze
+              label: 清风（深色）
+            - value: mellow
+              label: 卡通圆润
+            - value: water_01
+              label: 彩虹水滴（一）
+            - value: water_02
+              label: 彩虹水滴（二）
+            - value: horse
+              label: 彩虹小马
+            - value: debris
+              label: 彩色碎片
+            - value: overwatch
+              label: 守望先锋
+            - value: rainbow_rain
+              label: 彩虹云雨
+            - value: marry
+              label: 小樱茉莉
+            - value: black_cat
+              label: 黑色小猫
+            - value: music_cat_01
+              label: 音乐小猫（一）
+            - value: music_cat_02
+              label: 音乐小猫（二）
+          help: 指针色彩已随光标包自带，与明暗主题无关；Safari 等不支持 .cur 的浏览器会自动回退系统指针。升级主题不会回写已保存的配置，需在后台重新保存一次设置才会出现此项
+        - $formkit: select
+          name: cursor_move
+          label: 鼠标移动特效
+          value: none
+          options:
+            - label: 关闭
+              value: none
+            - label: 气泡跟随
+              value: bubble
+            - label: 圆点跟随
+              value: dot
+            - label: 拖尾残影
+              value: trail
+            - label: 幽灵残影
+              value: ghost
+            - label: 雪花飘落
+              value: snow
+            - label: 仙女星尘
+              value: fairy
+            - label: 表情跟随
+              value: emoji
+            - label: 弹性表情
+              value: springy
+          help: 鼠标移动时的装饰特效，触屏设备与「跟随系统减少动效」时自动关闭
+        - $formkit: select
+          name: cursor_click
+          label: 鼠标点击特效
+          value: none
+          options:
+            - label: 关闭
+              value: none
+            - label: 烟花绽放
+              value: firework
+            - label: 粒子迸发
+              value: granule
+            - label: 爱心飘散
+              value: heart
+          help: 点击页面时的装饰特效，触屏设备与「跟随系统减少动效」时自动关闭
         - $formkit: number
           name: content_width
           label: 内容最大宽度
@@ -1178,6 +1262,16 @@ spec:
               max: 100
               step: 5
               help: 深色主题下 Hero 强调遮罩强度；0 为关闭，100 为完全覆盖为所选颜色
+        - $formkit: text
+          name: archive_title
+          label: 页面标题
+          value: "文章归档"
+          help: 归档页顶部的标题文字
+        - $formkit: text
+          name: archive_subtitle
+          label: 页面副标题
+          value: ""
+          help: 显示在标题下方的描述文字；留空显示「共 N 篇文章，按时间归档」
 
     - group: links
       label: 友情链接页设置
@@ -1820,3 +1914,474 @@ spec:
               max: 1
               step: 0.05
               help: 深色模式下遮罩渐变起始处的不透明度
+
+    - group: about
+      label: 关于我页面
+      formSchema:
+        - $formkit: text
+          name: page_title
+          label: 页面标题
+          value: 关于我
+          help: 浏览器标签与页面标题；留空使用「关于我」
+        - $formkit: switch
+          name: show_page
+          label: 启用页面内容
+          value: true
+          help: 关闭后该页面仅显示空白内容区；一般保持开启
+        - $formkit: group
+          name: scene
+          label: 3D 卡片
+          children:
+            - $formkit: switch
+              name: enabled
+              label: 启用 3D 卡片效果
+              value: true
+              help: 卡片带透视厚度、悬停倾斜与投影；关闭后恢复普通平面卡片
+            - $formkit: switch
+              name: hover_tilt
+              label: 悬停跟随鼠标倾斜
+              value: true
+              help: 鼠标在卡片上移动时产生轻微立体倾斜；触屏设备自动禁用
+            - $formkit: switch
+              name: click_expand
+              label: 点击浮起展开
+              value: true
+              help: 点击卡片后原位抬升放大并高亮显示该卡片信息；再次点击、点空白或按 Esc 收回
+            - $formkit: range
+              name: card_opacity
+              label: 卡片不透明度
+              value: 78
+              min: 20
+              max: 100
+              step: 1
+              help: 数值越小卡片越通透，玻璃质感越强
+            - $formkit: range
+              name: card_blur
+              label: 卡片背景模糊
+              value: 20
+              min: 0
+              max: 40
+              step: 1
+              help: 卡片背后内容的模糊程度（px），配合不透明度形成玻璃 3D 效果
+        - $formkit: array
+          name: cards
+          label: 卡片设置与排序
+          help: 拖动条目可调整卡片顺序；点击条目编辑该卡片的高度、跨列与内容
+          addLabel: 添加卡片
+          min: 9
+          max: 9
+          value:
+            - card: about
+              height: 0
+              span: "1"
+            - card: skills
+              height: 0
+              span: "1"
+            - card: projects
+              height: 0
+              span: "1"
+            - card: works
+              height: 0
+              span: "1"
+            - card: education
+              height: 0
+              span: "1"
+            - card: honors
+              height: 0
+              span: "1"
+            - card: timeline
+              height: 0
+              span: "1"
+            - card: posts
+              height: 0
+              span: "1"
+            - card: contact
+              height: 0
+              span: "1"
+          children:
+            - $formkit: select
+              name: card
+              label: 卡片
+              value: about
+              options:
+                - label: 自我介绍
+                  value: about
+                - label: 技术栈
+                  value: skills
+                - label: 我的作品
+                  value: projects
+                - label: 工作经历
+                  value: works
+                - label: 教育经历
+                  value: education
+                - label: 荣誉成就
+                  value: honors
+                - label: 我的历程
+                  value: timeline
+                - label: 最近在写
+                  value: posts
+                - label: 联系我
+                  value: contact
+            - $formkit: number
+              name: height
+              label: 高度（px）
+              value: 0
+              min: 0
+              max: 900
+              step: 10
+              help: 填 0 表示根据内容自适应高度
+            - $formkit: select
+              name: span
+              label: 跨列
+              value: "1"
+              options:
+                - label: 占 1 列
+                  value: "1"
+                - label: 占 2 列
+                  value: "2"
+                - label: 占 3 列
+                  value: "3"
+              help: 卡片在瀑布流中横跨的列数
+            - $formkit: textarea
+              name: bio
+              label: 详细介绍
+              value: ""
+              help: 留空则使用「博主信息 → 博主简介」
+              if: "$value.card === 'about'"
+            - $formkit: list
+              name: hobbies
+              label: 兴趣爱好
+              value: []
+              itemType: string
+              addLabel: 添加
+              help: 以标签形式展示；添加后留空的条目请点击删除，否则无法保存
+              if: "$value.card === 'about'"
+              children:
+                - $formkit: text
+                  index: "$index"
+            - $formkit: url
+              name: website
+              label: 个人网站
+              value: ""
+              help: 留空则使用「博主信息 → 博主个人网站」
+              if: "$value.card === 'about'"
+            - $formkit: attachment
+              name: art_image
+              label: 右侧配图
+              value: ""
+              help: 自我介绍卡片右侧的悬浮插画，建议透明背景 PNG / WebP；留空使用主题默认插画
+              if: "$value.card === 'about'"
+            - $formkit: array
+              name: skills_list
+              label: 技能列表
+              value: []
+              addLabel: 添加技能
+              min: 0
+              max: 40
+              if: "$value.card === 'skills'"
+              children:
+                - $formkit: text
+                  name: name
+                  label: 技能名称
+                  value: ""
+                - $formkit: attachment
+                  name: icon_image
+                  label: 图标图片
+                  value: ""
+                  help: 上传 SVG / PNG 图标（建议正方形），优先级高于图标名；上传后无需再填图标名
+                - $formkit: text
+                  name: icon
+                  label: 图标名
+                  value: ""
+                  help: Iconify 图标名，例如 mdi:language-java；留空且未上传图标图片时显示默认代码图标
+                - $formkit: number
+                  name: level
+                  label: 熟练度
+                  value: 80
+                  min: 0
+                  max: 100
+                  step: 5
+                  help: 0–100，用于技能条；填 0 不显示进度条
+            - $formkit: array
+              name: projects_list
+              label: 作品列表
+              value: []
+              addLabel: 添加项目
+              min: 0
+              max: 20
+              if: "$value.card === 'projects'"
+              children:
+                - $formkit: text
+                  name: name
+                  label: 项目名称
+                  value: ""
+                - $formkit: textarea
+                  name: desc
+                  label: 项目简介
+                  value: ""
+                - $formkit: attachment
+                  name: cover
+                  label: 项目封面
+                  value: ""
+                  help: 建议 16:10 横图；留空显示渐变占位
+                - $formkit: url
+                  name: url
+                  label: 项目链接
+                  value: ""
+                - $formkit: text
+                  name: tags
+                  label: 技术标签
+                  value: ""
+                  help: 用英文逗号分隔，例如：Java,Vue,MySQL
+                - $formkit: text
+                  name: status
+                  label: 状态角标
+                  value: ""
+                  help: 例如：开源、进行中；留空不显示
+                - $formkit: text
+                  name: stars
+                  label: Star / 数据
+                  value: ""
+                  help: 例如：1.2k；留空不显示
+            - $formkit: array
+              name: works_list
+              label: 经历列表
+              value: []
+              addLabel: 添加经历
+              min: 0
+              max: 20
+              if: "$value.card === 'works'"
+              children:
+                - $formkit: text
+                  name: company
+                  label: 公司名称
+                  value: ""
+                - $formkit: text
+                  name: role
+                  label: 职位
+                  value: ""
+                - $formkit: text
+                  name: period
+                  label: 时间范围
+                  value: ""
+                  help: 例如：2021.03 – 至今
+                - $formkit: textarea
+                  name: desc
+                  label: 工作内容
+                  value: ""
+            - $formkit: array
+              name: education_list
+              label: 教育列表
+              value: []
+              addLabel: 添加教育经历
+              min: 0
+              max: 10
+              if: "$value.card === 'education'"
+              children:
+                - $formkit: text
+                  name: school
+                  label: 学校
+                  value: ""
+                - $formkit: text
+                  name: major
+                  label: 专业 / 学历
+                  value: ""
+                - $formkit: text
+                  name: period
+                  label: 时间范围
+                  value: ""
+                - $formkit: textarea
+                  name: desc
+                  label: 补充说明
+                  value: ""
+            - $formkit: list
+              name: honors_list
+              label: 荣誉列表
+              value: []
+              itemType: string
+              addLabel: 添加
+              help: 每个条目一行；添加后留空的条目请点击删除，否则无法保存
+              if: "$value.card === 'honors'"
+              children:
+                - $formkit: text
+                  index: "$index"
+            - $formkit: array
+              name: timeline_list
+              label: 时间轴节点
+              value: []
+              addLabel: 添加节点
+              min: 0
+              max: 20
+              if: "$value.card === 'timeline'"
+              children:
+                - $formkit: text
+                  name: year
+                  label: 年份
+                  value: ""
+                  help: 例如：2024
+                - $formkit: text
+                  name: title
+                  label: 标题
+                  value: ""
+                - $formkit: textarea
+                  name: desc
+                  label: 描述
+                  value: ""
+            - $formkit: switch
+              name: posts_show
+              label: 显示最新文章
+              value: true
+              if: "$value.card === 'posts'"
+            - $formkit: number
+              name: posts_count
+              label: 展示数量
+              value: 3
+              min: 1
+              max: 6
+              step: 1
+              if: "$value.card === 'posts'"
+            - $formkit: email
+              name: contact_email
+              label: 联系邮箱
+              value: ""
+              help: 显示为「发送邮件」按钮
+              if: "$value.card === 'contact'"
+            - $formkit: text
+              name: contact_wechat
+              label: 微信号
+              value: ""
+              help: 留空不显示
+              if: "$value.card === 'contact'"
+            - $formkit: textarea
+              name: contact_note
+              label: 联系说明
+              value: ""
+              help: 显示在联系卡片顶部的一句话
+              if: "$value.card === 'contact'"
+            - $formkit: switch
+              name: contact_show_social
+              label: 显示社交图标
+              value: true
+              help: 复用「博主信息 → 博主社交图标」的配置
+              if: "$value.card === 'contact'"
+        - $formkit: group
+          name: background
+          label: 页面背景
+          children:
+            - $formkit: attachment
+              name: light
+              label: 浅色背景图
+              value: ""
+              help: 浅色模式下整页铺底的背景图；留空使用主题内置地图背景
+            - $formkit: attachment
+              name: dark
+              label: 深色背景图
+              value: ""
+              help: 深色模式下整页铺底的背景图；留空则沿用浅色背景图
+        - $formkit: group
+          name: carousel
+          label: 首屏 Hero 轮播
+          children:
+            - $formkit: switch
+              name: enabled
+              label: 启用首屏轮播
+              value: true
+              help: 开启后配置的图片会作为首屏 Hero 背景淡入淡出轮播；关闭或没有图片时使用普通 Hero 背景
+            - $formkit: number
+              name: interval
+              label: 背景切换间隔（秒）
+              value: 5
+              min: 2
+              max: 20
+              step: 1
+            - $formkit: select
+              name: fit
+              label: 图片展示方式
+              value: cover
+              options:
+                - label: 裁剪铺满（推荐）
+                  value: cover
+                - label: 完整显示（可能留白）
+                  value: contain
+                - label: 拉伸铺满
+                  value: stretch
+                - label: 平铺重复
+                  value: tile
+              help: 控制首屏轮播背景图的填充方式
+            - $formkit: array
+              name: list
+              label: 背景图片
+              value: []
+              addLabel: 添加背景图
+              min: 0
+              max: 10
+              children:
+                - $formkit: attachment
+                  name: image
+                  label: 图片
+                  value: ""
+                  help: 作为整屏 Hero 背景（高度为视口减去顶栏），建议 1920×1080 或更宽的横图；留空显示渐变占位
+                - $formkit: text
+                  name: title
+                  label: 标题
+                  value: ""
+                  help: 仅用于图片的无障碍描述，不显示在页面上
+                - $formkit: text
+                  name: desc
+                  label: 描述
+                  value: ""
+                  help: 仅用于图片的无障碍补充描述，不显示在页面上
+                - $formkit: url
+                  name: link
+                  label: 跳转链接
+                  value: ""
+                  help: 填写后点击这张背景图会打开链接；留空则不可点击
+        - $formkit: group
+          name: hero
+          label: 顶部介绍
+          children:
+            - $formkit: text
+              name: greeting
+              label: 问候语
+              value: 你好，我是
+              help: 头像上方的小字，例如「你好，我是」
+            - $formkit: text
+              name: title
+              label: 大标题
+              value: ""
+              help: 留空则使用「博主信息 → 博主昵称」，再回退到站点标题
+            - $formkit: textarea
+              name: subtitle
+              label: 一句话简介
+              value: ""
+              help: 留空则使用「博主信息 → 博主简介」
+            - $formkit: list
+              name: roles
+              label: 身份标签
+              value: []
+              itemType: string
+              addLabel: 添加
+              help: 例如：独立开发者、技术博主、前端工程师；添加后留空的条目请点击删除，否则无法保存
+              children:
+                - $formkit: text
+                  index: "$index"
+            - $formkit: text
+              name: experience
+              label: 经验年限
+              value: ""
+              help: 例如：5 年开发经验；留空不显示
+            - $formkit: text
+              name: location
+              label: 所在城市
+              value: ""
+              help: 留空则使用「博主信息 → 博主所在地」
+            - $formkit: switch
+              name: show_stats
+              label: 显示顶部数据卡
+              value: true
+              help: 展示文章数、项目数、技能数
+            - $formkit: attachment
+              name: art_image
+              label: 个人信息插画
+              value: ""
+              help: 个人信息区域右侧的悬浮角色插画，建议透明背景 PNG / WebP；留空使用主题默认插画

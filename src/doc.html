@@ -80,19 +80,40 @@
         </div>
       </div>
       <div class="nav-stats">
-        <a class="nav-btn nav-btn--kb" th:href="@{/docs}" title="返回知识库列表">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 10.5 12 3l9 7.5"></path>
-            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+        <a
+          class="nav-btn icon-only nav-btn--kb"
+          th:href="@{/docs}"
+          title="返回知识库列表"
+          aria-label="返回知识库列表"
+        >
+          <svg class="kb-ic kb-ic--back" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 4.5 7.5 12 15 19.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
           </svg>
-          <span>返回</span>
+          <svg class="kb-ic kb-ic--home" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 10.5 12 3l9 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
         </a>
         <button
           class="nav-btn icon-only nav-btn--bm"

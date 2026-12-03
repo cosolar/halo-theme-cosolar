@@ -250,7 +250,24 @@
     transform 0.15s ease;
 }
 .nav-btn--kb svg {
+  width: 20px;
+  height: 20px;
   transition: transform 0.15s ease;
+}
+/* 桌面端用一个略宽的返回按钮；移动端保持原房子图标与圆形按钮 */
+@media (min-width: 861px) {
+  .nav-btn.icon-only.nav-btn--kb {
+    width: 48px;
+    border-radius: 10px;
+  }
+  .nav-btn--kb .kb-ic--home {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .nav-btn--kb .kb-ic--back {
+    display: none;
+  }
 }
 .nav-btn--kb:hover {
   color: var(--md-primary-ink);
@@ -265,8 +282,8 @@
     0 1px 2px color-mix(in srgb, var(--color-primary) 10%, transparent);
   transform: translateY(-1px);
 }
-.nav-btn--kb:hover svg {
-  transform: translateX(-2px);
+.nav-btn--kb:hover .kb-ic--back {
+  transform: translateX(-3px);
 }
 .nav-btn--kb:active {
   transform: translateY(0) scale(0.96);
@@ -301,21 +318,13 @@
   transform: translateY(0) scale(0.96);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 4%, transparent);
 }
-.nav-btn--bm {
-  color: #b45309;
-  border-color: #fcd34d;
-  background: #fffbeb;
-}
-.nav-btn--bm:hover {
-  color: #92400e;
-  border-color: #fbbf24;
-  background: #fef3c7;
-}
+.nav-btn--bm,
 .nav-btn--sh {
   color: var(--color-primary);
   border-color: var(--color-primary-border);
   background: var(--color-primary-bg);
 }
+.nav-btn--bm:hover,
 .nav-btn--sh:hover {
   color: var(--color-primary-hover);
   border-color: var(--color-primary-light);

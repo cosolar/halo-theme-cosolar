@@ -915,6 +915,10 @@
     padding: 0;
     min-width: 0;
     overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   /* 移动端隐藏"我的频道"标题和"管理订阅源"按钮 */

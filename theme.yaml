@@ -14,7 +14,7 @@ spec:
   issues: https://github.com/cosolar/halo-theme-cosolar/issues
   settingName: "cosolar-setting"
   configMapName: "cosolar-configMap"
-  version: 1.1.14
+  version: 1.1.15
   requires: ">=2.26.0"
   customTemplates:
     page:
@@ -22,6 +22,10 @@ spec:
         description: RSS 资讯日报页面，聚合友情链接插件的 RSS 订阅动态
         screenshot:
         file: feeds.html
+      - name: about
+        description: 个人开发者主页，展示技能、项目、经历、时间轴与联系方式
+        screenshot:
+        file: about.html
   license:
     - name: "GPL-3.0"
       url: "https://github.com/cosolar/halo-theme-cosolar/blob/main/LICENSE"

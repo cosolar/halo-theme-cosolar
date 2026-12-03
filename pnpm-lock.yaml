@@ -11,6 +11,10 @@ overrides:
 importers:
 
   .:
+    dependencies:
+      cursor-effects:
+        specifier: ^1.0.18
+        version: 1.0.18
     devDependencies:
       '@halo-dev/theme-package-cli':
         specifier: ^1.0.1
@@ -602,6 +606,9 @@ packages:
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
     engines: {node: '>= 8'}
+
+  cursor-effects@1.0.18:
+    resolution: {integrity: sha512-GCmSfiuoBjcOq2e4IewxYvOTAjPVVy0MSxhiyQ1Rz+Obsy9mG5NAd4+utIPhu8RxvlrjjDD/d1XSFY0BL3fp7g==}
 
   delayed-stream@1.0.0:
     resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
@@ -1484,6 +1491,8 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  cursor-effects@1.0.18: {}
 
   delayed-stream@1.0.0: {}
 

@@ -377,6 +377,7 @@
                       ></h3>
                       <p
                         class="md-desc"
+                        th:attr="data-tooltip=${kb.spec?.description != null and !kb.spec.description.isEmpty() ? kb.spec.description : null}"
                         th:text="${kb.spec?.description != null and !kb.spec.description.isEmpty() ? kb.spec.description : '暂无简介'}"
                       >
                         暂无简介

@@ -164,6 +164,9 @@
     th:errors="*{agreedToTerms}"
   ></p>
 
+  <!-- 人机验证：Halo 专业版安全验证开启时自动注入 ALTCHA，开源版不渲染 -->
+  <div halo:captcha class="form-item"></div>
+
   <div class="form-item">
     <button type="submit">创建账户</button>
   </div>

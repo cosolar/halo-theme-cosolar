@@ -103,6 +103,48 @@ html {
   overflow-x: hidden;
 }
 
+/* ===== 鼠标指针（.cur 光标包，由 head.html 按后台设置注入变量）===== */
+html {
+  cursor: var(--cursor-default, auto);
+}
+a,
+button,
+[role="button"],
+summary,
+label,
+select {
+  cursor: var(--cursor-pointer, pointer);
+}
+input,
+textarea,
+p,
+code,
+blockquote,
+li,
+td,
+th,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  cursor: var(--cursor-text, auto);
+}
+.prose img,
+.md-content img,
+.md-body img {
+  cursor: var(--cursor-zoom-in, zoom-in);
+}
+
+/* 点击粒子特效画布 */
+.cursor-click-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: 15px;
@@ -1928,6 +1970,88 @@ body.nav-open {
   transform: scale(1.15);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent);
   border-color: var(--color-primary);
+}
+
+/* 3D 球体标签云：JS 初始化后启用，未启用时保留上方胶囊列表作为降级 */
+.widget-tag-cloud .tag-cloud-body.is-3d {
+  display: block;
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-cloud-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 2px 8px;
+  background: transparent;
+  white-space: nowrap;
+  animation: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-cloud-item:hover {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+/* 3D 标签：按标签名散列分配不同色调，明亮/暗色各一套 */
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-cloud-item {
+  color: var(--tag-tone, var(--color-primary));
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-1 {
+  --tag-tone: #0f766e;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-2 {
+  --tag-tone: #1d4ed8;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-3 {
+  --tag-tone: #7c3aed;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-4 {
+  --tag-tone: #be185d;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-5 {
+  --tag-tone: #b45309;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-6 {
+  --tag-tone: #15803d;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-7 {
+  --tag-tone: #0e7490;
+}
+.widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-8 {
+  --tag-tone: #4338ca;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-1 {
+  --tag-tone: #5eead4;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-2 {
+  --tag-tone: #93c5fd;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-3 {
+  --tag-tone: #c4b5fd;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-4 {
+  --tag-tone: #f9a8d4;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-5 {
+  --tag-tone: #fcd34d;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-6 {
+  --tag-tone: #86efac;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-7 {
+  --tag-tone: #67e8f9;
+}
+[data-theme="dark"] .widget-tag-cloud .tag-cloud-body.is-3d .tag-tone-8 {
+  --tag-tone: #a5b4fc;
 }
 
 /* WeChat QR */
@@ -4568,6 +4692,7 @@ body:has(.docs-hide-footer) .site-footer {
 @media (max-width: 768px) {
   body .mobile-bar {
     position: fixed;
+    top: auto;
     left: 0;
     right: 0;
     bottom: calc(10px + env(safe-area-inset-bottom));
@@ -4779,4 +4904,54 @@ body:has(.docs-hide-footer) .site-footer {
   body .has-mobile-bar {
     padding-bottom: calc(78px + env(safe-area-inset-bottom));
   }
+}
+
+/* ===== 全站通用 Tooltip：给元素加 data-tooltip="提示内容" 即可 ===== */
+.cosolar-tip {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  z-index: 9999;
+  max-width: 300px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  white-space: normal;
+  word-break: break-word;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+.cosolar-tip.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.cosolar-tip-arrow {
+  position: absolute;
+  bottom: -4.5px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-card);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0 0 2px 0;
+  transform: rotate(45deg);
+}
+.cosolar-tip.is-bottom .cosolar-tip-arrow {
+  bottom: auto;
+  top: -4.5px;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
+  border-radius: 2px 0 0 0;
 }

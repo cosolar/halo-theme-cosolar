@@ -8,6 +8,9 @@
     "prepare": "vp config",
     "skills:update": "npx skills update"
   },
+  "dependencies": {
+    "cursor-effects": "^1.0.18"
+  },
   "devDependencies": {
     "@halo-dev/theme-package-cli": "^1.0.1",
     "@halo-dev/vite-plugin-halo-theme": "^1.0.3",
