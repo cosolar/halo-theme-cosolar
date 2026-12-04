@@ -288,6 +288,7 @@ body {
   animation: cosIn 0.5s ease both;
 }
 
+/* 结束态保持 transform: none，避免残留 transform 让 fixed 验证浮层以卡片为包含块而被裁切 */
 @keyframes cosIn {
   from {
     opacity: 0;
@@ -295,7 +296,7 @@ body {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -1471,4 +1472,44 @@ body {
 .cos-auth-foot a:hover {
   color: var(--c-phover);
   text-decoration: underline;
+}
+
+/* ====== 人机验证（ALTCHA / Halo 专业版） ====== */
+/* 标准模式：与表单输入框统一边框、圆角、配色 */
+.cos-card altcha-widget {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  --altcha-border-width: 1.5px;
+  --altcha-border-color: var(--c-border);
+  --altcha-border-radius: var(--r-md);
+  --altcha-color-base: var(--c-bg);
+  --altcha-color-base-content: var(--c-text);
+  --altcha-color-neutral: color-mix(in srgb, var(--c-text3) 45%, transparent);
+  --altcha-color-neutral-content: #fff;
+  --altcha-color-primary: var(--c-primary);
+  --altcha-color-primary-content: #fff;
+  --altcha-color-success: var(--c-primary);
+  --altcha-color-success-content: #fff;
+  --altcha-padding: 11px 14px;
+  --altcha-checkbox-size: 22px;
+  --altcha-switch-toggle-size: 16px;
+  --altcha-transition-duration: 0.25s;
+  --altcha-shadow: 0 12px 34px rgba(15, 23, 42, 0.2);
+}
+
+.cos-card altcha-widget:hover {
+  --altcha-border-color: var(--c-pborder);
+}
+
+/* 深色模式：跟随主题变量，浮层使用更深的投影 */
+[data-theme="dark"] .cos-card altcha-widget {
+  --altcha-color-base: color-mix(in srgb, var(--c-card) 85%, #000);
+  --altcha-border-color: var(--c-border);
+  --altcha-color-neutral: color-mix(in srgb, var(--c-text3) 65%, transparent);
+  --altcha-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
