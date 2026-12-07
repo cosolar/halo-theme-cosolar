@@ -285,7 +285,7 @@ body {
     0 8px 32px rgba(0, 0, 0, 0.07),
     var(--s-lg);
   padding: 56px 52px 48px;
-  animation: cosIn 0.5s ease both;
+  animation: cosIn 0.5s ease backwards;
 }
 
 /* 结束态保持 transform: none，避免残留 transform 让 fixed 验证浮层以卡片为包含块而被裁切 */
@@ -1475,8 +1475,9 @@ body {
 }
 
 /* ====== 人机验证（ALTCHA / Halo 专业版） ====== */
-/* 标准模式：与表单输入框统一边框、圆角、配色 */
-.cos-card altcha-widget {
+/* 标准模式：与表单输入框统一边框、圆角、配色
+   不限定在 .cos-card 内，避免 Pro 将浮层挂载到 body 后样式失效 */
+altcha-widget {
   display: block;
   width: 100%;
   font-size: 13px;
@@ -1498,12 +1499,12 @@ body {
   --altcha-shadow: 0 12px 34px rgba(15, 23, 42, 0.2);
 }
 
-.cos-card altcha-widget:hover {
+altcha-widget:hover {
   --altcha-border-color: var(--c-pborder);
 }
 
 /* 深色模式：跟随主题变量，浮层使用更深的投影 */
-[data-theme="dark"] .cos-card altcha-widget {
+[data-theme="dark"] altcha-widget {
   --altcha-color-base: color-mix(in srgb, var(--c-card) 85%, #000);
   --altcha-border-color: var(--c-border);
   --altcha-color-neutral: color-mix(in srgb, var(--c-text3) 65%, transparent);
