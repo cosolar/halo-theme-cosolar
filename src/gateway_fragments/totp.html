@@ -1,0 +1,70 @@
+<form
+  th:fragment="form"
+  class="halo-form"
+  id="two-factor-form"
+  th:action="@{/challenges/two-factor/totp}"
+  method="post"
+>
+  <div class="alert alert-error" role="alert" th:if="${param.error.size() > 0}">
+    <strong th:if="${#strings.equals(param.error[0], 'rate-limit-exceeded')}">
+      请求过于频繁，请稍后再试。
+    </strong>
+    <strong th:unless="${#strings.equals(param.error[0], 'rate-limit-exceeded')}">
+      验证码无效，请重新输入。
+    </strong>
+  </div>
+
+  <div class="form-item">
+    <label for="code">验证码</label>
+    <div class="form-input">
+      <input
+        class="cos-code-input"
+        type="text"
+        inputmode="numeric"
+        id="code"
+        name="code"
+        autocomplete="one-time-code"
+        pattern="\d{6}"
+        maxlength="6"
+        autofocus
+        required
+      />
+    </div>
+  </div>
+
+  <!-- 人机验证：Halo 专业版安全验证开启时自动注入 ALTCHA -->
+  <div halo:captcha class="form-item"></div>
+
+  <div class="form-item">
+    <button type="submit">验证</button>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.getElementById("two-factor-form");
+      const codeInput = document.getElementById("code");
+      const submitButton = form.querySelector('button[type="submit"]');
+      let submitting = false;
+
+      form.addEventListener("submit", function (event) {
+        if (submitting) {
+          event.preventDefault();
+          return;
+        }
+
+        submitting = true;
+        submitButton.disabled = true;
+      });
+
+      codeInput.addEventListener("input", function (event) {
+        if (submitting || event.isComposing) {
+          return;
+        }
+
+        if (/^\d{6}$/.test(codeInput.value)) {
+          form.requestSubmit();
+        }
+      });
+    });
+  </script>
+</form>

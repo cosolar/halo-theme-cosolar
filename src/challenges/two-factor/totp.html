@@ -1,0 +1,58 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{gateway_fragments/layout :: layout(title = |两步验证 - ${site.title}|, head = ~{::head}, body = ~{::body})}"
+>
+  <head th:fragment="head">
+    <!-- Cosolar 主题色防闪烁 -->
+    <script>
+      (function () {
+        var s = localStorage.getItem("cosolar-theme");
+        if (s) {
+          document.documentElement.setAttribute("data-theme", s);
+        } else {
+          var m = window.matchMedia("(prefers-color-scheme: dark)");
+          if (m.matches) document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/css/login.css" />
+    <!-- 主题色注入：跟随后台「主题样式 → 主题色」配置 -->
+    <style th:inline="text">
+      :root {
+        [(${theme.config?.style?.primary_color != null ? '--c-primary: ' + theme.config.style.primary_color + ' !important;' : ''})]
+      }
+    </style>
+  </head>
+  <th:block th:fragment="body">
+    <div class="cos-auth-page totp-page">
+      <div class="cos-card">
+        <a class="cos-auth-logo" th:href="@{/}">
+          <img
+            th:if="${theme.config?.basic?.logo_image != null and !#strings.isEmpty(theme.config.basic.logo_image)}"
+            th:src="${theme.config.basic.logo_image}"
+            th:width="${theme.config?.basic?.logo_image_width ?: 44}"
+            th:height="${theme.config?.basic?.logo_image_height ?: 44}"
+            alt="Logo"
+          />
+          <span
+            class="cos-b-icon"
+            th:unless="${theme.config?.basic?.logo_image != null and !#strings.isEmpty(theme.config.basic.logo_image)}"
+            th:style="'width:' + (${theme.config?.basic?.logo_image_width ?: 44}) + 'px;height:' + (${theme.config?.basic?.logo_image_height ?: 44}) + 'px;'"
+            >&lt;/&gt;</span
+          >
+          <span class="cos-b-name" th:text="${theme.config?.basic?.logo_text ?: ''}">码迹志</span>
+        </a>
+
+        <h1 class="cos-title">两步验证</h1>
+        <p class="cos-subtitle">请输入身份验证器中的 6 位验证码</p>
+
+        <form th:replace="~{gateway_fragments/totp::form}"></form>
+
+        <div class="cos-auth-foot">
+          <a th:href="@{/logout}">取消</a>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</html>

@@ -76,7 +76,7 @@ body {
   overflow: hidden;
   background-image: var(
     --login-bg,
-    url("/themes/halo-theme-cosolar/assets/images/login_default.png")
+    url("/themes/halo-theme-cosolar/assets/images/login_default.webp")
   );
   background-size: cover;
   background-position: center;
@@ -87,7 +87,7 @@ body {
 [data-theme="dark"] .cos-page {
   background-image: var(
     --login-bg-dark,
-    var(--login-bg, url("/themes/halo-theme-cosolar/assets/images/login_default.png"))
+    url("/themes/halo-theme-cosolar/assets/images/login_default_dark.webp")
   );
 }
 
@@ -1474,17 +1474,76 @@ body {
   text-decoration: underline;
 }
 
+/* ====== 两步验证页 ====== */
+/* 表单行距兜底，避免 Halo 默认变量缺失时间距塌陷 */
+.totp-page .halo-form > .form-item {
+  margin-bottom: 18px;
+}
+
+.totp-page .halo-form > .form-item:last-of-type {
+  margin-top: 8px;
+}
+
+/* Halo 网关布局会给 .form-input 加边框和 12px 内边距，这里还原成主题的输入框 */
+.totp-page .halo-form .form-input {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.totp-page .halo-form .form-input:focus-within {
+  outline: none;
+}
+
+/* 6 位验证码：左对齐，和输入框保持同一高度 */
+.totp-page .halo-form .form-item .form-input input.cos-code-input {
+  display: block;
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  text-align: left;
+  font-family: "Cascadia Code", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  background: var(--c-bg);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-md);
+  outline: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.totp-page .halo-form .form-item .form-input input.cos-code-input:focus {
+  border-color: var(--c-primary);
+  background: var(--c-card);
+  box-shadow: 0 0 0 3px var(--c-pbg);
+}
+
 /* ====== 人机验证（ALTCHA / Halo 专业版） ====== */
+/* 行距兜底：Halo 默认 --spacing-2xl 变量缺失时，表单行间距会塌陷为 0 */
+.cos-card .halo-form > .form-item-compact {
+  margin: 6px 0 12px;
+}
+
+.cos-card .form-item:has(> altcha-widget) {
+  margin: 0 0 18px;
+}
+
 /* 标准模式：与表单输入框统一边框、圆角、配色
    不限定在 .cos-card 内，避免 Pro 将浮层挂载到 body 后样式失效 */
 altcha-widget {
   display: block;
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
   --altcha-border-width: 1.5px;
-  --altcha-border-color: var(--c-border);
+  --altcha-border-color: color-mix(in srgb, var(--c-primary) 22%, var(--c-border));
   --altcha-border-radius: var(--r-md);
-  --altcha-color-base: var(--c-bg);
+  --altcha-color-base: color-mix(in srgb, var(--c-primary) 5%, var(--c-card));
   --altcha-color-base-content: var(--c-text);
   --altcha-color-neutral: color-mix(in srgb, var(--c-text3) 45%, transparent);
   --altcha-color-neutral-content: #fff;
@@ -1492,11 +1551,93 @@ altcha-widget {
   --altcha-color-primary-content: #fff;
   --altcha-color-success: var(--c-primary);
   --altcha-color-success-content: #fff;
-  --altcha-padding: 11px 14px;
+  --altcha-color-error: var(--c-danger);
+  --altcha-color-error-content: #fff;
+  --altcha-padding: 8px 14px;
   --altcha-checkbox-size: 22px;
-  --altcha-switch-toggle-size: 16px;
+  --altcha-switch-width: 42px;
+  --altcha-switch-height: 24px;
+  --altcha-switch-padding: 3px;
+  --altcha-switch-toggle-size: 18px;
+  --altcha-switch-background-color: color-mix(in srgb, var(--c-primary) 16%, var(--c-border2));
+  --altcha-switch-toggle-color: #fff;
+  --altcha-spinner-color: var(--c-primary);
   --altcha-transition-duration: 0.25s;
   --altcha-shadow: 0 12px 34px rgba(15, 23, 42, 0.2);
+}
+
+/* 主区域与输入框等高；叠加一层极淡的主题色渐变，隐藏底部文字链 */
+altcha-widget .altcha-main {
+  min-height: 46px;
+  box-sizing: border-box;
+  justify-content: center;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-primary) 7%, transparent),
+    transparent 62%
+  );
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+/* 开关行垂直居中：Halo 全局 label 的 margin-bottom 会把文字顶高 */
+altcha-widget .altcha-main > div:first-child {
+  align-items: center;
+}
+
+altcha-widget .altcha-main > div:first-child > div:last-child {
+  display: flex;
+  align-items: center;
+}
+
+altcha-widget .altcha-main .altcha-checkbox-wrap label {
+  margin: 0;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+altcha-widget .altcha-footer {
+  display: none;
+}
+
+altcha-widget .altcha-logo {
+  color: color-mix(in srgb, var(--c-primary) 55%, var(--c-text3));
+  transition: color 0.2s;
+}
+
+altcha-widget .altcha-logo:hover {
+  color: var(--c-primary);
+}
+
+altcha-widget:hover .altcha-main {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-primary) 11%, transparent),
+    transparent 62%
+  );
+}
+
+/* 验证通过 / 失败：整行切换为主题色或危险色 */
+altcha-widget .altcha[data-state="verified"] .altcha-main {
+  background-color: color-mix(in srgb, var(--c-primary) 10%, var(--c-card));
+  border-color: color-mix(in srgb, var(--c-primary) 42%, var(--c-border));
+}
+
+altcha-widget .altcha[data-state="verified"] label {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+altcha-widget .altcha[data-state="error"] .altcha-main {
+  background-color: color-mix(in srgb, var(--c-danger) 7%, var(--c-card));
+  border-color: color-mix(in srgb, var(--c-danger) 42%, var(--c-border));
+}
+
+/* 与输入框一致的聚焦光晕 */
+altcha-widget:focus-within {
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 3px var(--c-pbg);
 }
 
 altcha-widget:hover {
@@ -1505,10 +1646,36 @@ altcha-widget:hover {
 
 /* 深色模式：跟随主题变量，浮层使用更深的投影 */
 [data-theme="dark"] altcha-widget {
-  --altcha-color-base: color-mix(in srgb, var(--c-card) 85%, #000);
-  --altcha-border-color: var(--c-border);
+  --altcha-color-base: color-mix(in srgb, var(--c-primary) 12%, var(--c-card));
+  --altcha-border-color: color-mix(in srgb, var(--c-primary) 34%, var(--c-border));
+  --altcha-switch-background-color: color-mix(in srgb, var(--c-primary) 26%, var(--c-border2));
   --altcha-color-neutral: color-mix(in srgb, var(--c-text3) 65%, transparent);
   --altcha-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] altcha-widget .altcha-main {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-primary) 12%, transparent),
+    transparent 62%
+  );
+}
+
+[data-theme="dark"] altcha-widget:hover .altcha-main {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-primary) 18%, transparent),
+    transparent 62%
+  );
+}
+
+[data-theme="dark"] altcha-widget .altcha[data-state="verified"] .altcha-main {
+  background-color: color-mix(in srgb, var(--c-primary) 16%, var(--c-card));
+  border-color: color-mix(in srgb, var(--c-primary) 50%, var(--c-border));
+}
+
+[data-theme="dark"] altcha-widget .altcha[data-state="verified"] label {
+  color: var(--c-plight);
 }
 
 [data-theme="dark"] {
