@@ -103,9 +103,12 @@
           <!-- 社交登录 -->
           <div th:replace="~{gateway_fragments/common::socialAuthProviders}"></div>
 
-          <!-- 注册 & 返回 -->
+          <!-- 注册 & 返回：注册入口跟随后台「用户设置 → 开放注册」 -->
           <div class="cos-footer-links">
-            <div class="cos-register">
+            <div
+              class="cos-register"
+              th:if="${globalInfo != null and globalInfo.allowRegistration}"
+            >
               还没有账户？<a
                 th:href="@{/signup}"
                 class="cos-link"

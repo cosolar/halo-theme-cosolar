@@ -87,14 +87,24 @@
       <!-- ═══ 右侧：注册表单卡片 ═══ -->
       <div class="cos-form-area">
         <div class="cos-card cos-card-signup">
-          <h1 class="cos-title">创建账户</h1>
-          <p class="cos-subtitle">加入我们，开启全新体验</p>
+          <h1
+            class="cos-title"
+            th:text="${globalInfo != null and globalInfo.allowRegistration} ? '创建账户' : '暂未开放注册'"
+          >
+            创建账户
+          </h1>
+          <p
+            class="cos-subtitle"
+            th:text="${globalInfo != null and globalInfo.allowRegistration} ? '加入我们，开启全新体验' : '当前站点未开放注册，请稍后再试或联系管理员'"
+          >
+            加入我们，开启全新体验
+          </p>
 
-          <!-- 注册表单 -->
-          <div th:replace="~{gateway_fragments/signup::form}"></div>
-
-          <!-- 社交登录 -->
-          <div th:replace="~{gateway_fragments/common::socialAuthProviders}"></div>
+          <!-- 注册表单与社交登录：跟随后台「用户设置 → 开放注册」，未开放时整体隐藏 -->
+          <th:block th:if="${globalInfo != null and globalInfo.allowRegistration}">
+            <div th:replace="~{gateway_fragments/signup::form}"></div>
+            <div th:replace="~{gateway_fragments/common::socialAuthProviders}"></div>
+          </th:block>
 
           <!-- 登录 & 返回 -->
           <div class="cos-footer-links">
