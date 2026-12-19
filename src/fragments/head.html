@@ -88,20 +88,137 @@
       th:href="${theme.config.style.icon_css_url}"
     />
   </th:block>
-  <link
-    rel="stylesheet"
-    th:if="${theme.config?.style?.font_css_url != null and !#strings.isEmpty(theme.config.style.font_css_url)}"
-    th:href="${theme.config.style.font_css_url}"
-    media="print"
-    onload="this.media = 'all'"
-  />
-  <link
-    rel="stylesheet"
-    th:unless="${theme.config?.style?.font_css_url != null and !#strings.isEmpty(theme.config.style.font_css_url)}"
-    href="//npm.elemecdn.com/lxgw-wenkai-screen-webfont/style.css"
-    media="print"
-    onload="this.media = 'all'"
-  />
+  <!-- 正文字体：统一由后台「正文字体配置」条目驱动，按「设为网站默认」的条目加载字体 CSS 与字体族 -->
+  <script th:inline="javascript">
+    window.COSOLAR_FONT_CONF = {
+      fonts: /*[[${theme.config?.style?.user_font_options}]]*/ [],
+      defaultFont: /*[[${theme.config?.style?.user_font_default ?: ''}]]*/ "",
+    };
+  </script>
+  <script>
+    (function () {
+      var conf = window.COSOLAR_FONT_CONF || {};
+      var raw = conf.fonts || [];
+      var fonts = [];
+      for (var i = 0; raw.length > i; i++) {
+        var item = raw[i] && raw[i].realNode ? raw[i].realNode : raw[i];
+        if (!item) continue;
+        var fontFamily = item.family || item.chinese || "";
+        if (item.name && fontFamily) {
+          fonts.push({
+            name: item.name,
+            family: fontFamily,
+            css_url: item.css_url || "",
+            is_default: !!item.is_default,
+          });
+        }
+      }
+      var def = null;
+      var i;
+      for (i = 0; fonts.length > i; i++) {
+        if (fonts[i].is_default) {
+          def = fonts[i];
+          break;
+        }
+      }
+      if (!def && conf.defaultFont) {
+        for (i = 0; fonts.length > i; i++) {
+          if (fonts[i].name === conf.defaultFont) {
+            def = fonts[i];
+            break;
+          }
+        }
+      }
+      if (!def) {
+        for (i = 0; fonts.length > i; i++) {
+          if (fonts[i].name === "霞鹜文楷") {
+            def = fonts[i];
+            break;
+          }
+        }
+      }
+      var family = def ? def.family || def.chinese || "" : "";
+      var href =
+        def && def.css_url
+          ? def.css_url
+          : "//npm.elemecdn.com/lxgw-wenkai-screen-webfont/style.css";
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.media = "print";
+      link.onload = function () {
+        this.media = "all";
+      };
+      link.setAttribute("data-cosolar-font", "1");
+      document.head.appendChild(link);
+      var stack = "";
+      if (family && family.trim()) {
+        stack = family.trim();
+      } else if (!fonts.length) {
+        stack = '"LXGW WenKai Screen", "LXGW WenKai", serif';
+      }
+      if (stack) document.documentElement.style.setProperty("--font-sans", stack, "important");
+    })();
+  </script>
+  <!-- 等宽字体（代码）：统一由后台「等宽字体配置（代码）」条目驱动，按「设为网站默认等宽字体」的条目加载 -->
+  <script th:inline="javascript">
+    window.COSOLAR_MONO_CONF = {
+      fonts: /*[[${theme.config?.style?.mono_font_options}]]*/ [],
+    };
+  </script>
+  <script>
+    (function () {
+      var conf = window.COSOLAR_MONO_CONF || {};
+      var raw = conf.fonts || [];
+      var fonts = [];
+      for (var i = 0; raw.length > i; i++) {
+        var item = raw[i] && raw[i].realNode ? raw[i].realNode : raw[i];
+        if (!item) continue;
+        var family = item.family || "";
+        if (item.name && family) {
+          fonts.push({
+            name: item.name,
+            family: family,
+            css_url: item.css_url || "",
+            is_default: !!item.is_default,
+          });
+        }
+      }
+      var def = null;
+      for (var j = 0; fonts.length > j; j++) {
+        if (fonts[j].is_default) {
+          def = fonts[j];
+          break;
+        }
+      }
+      if (!def) {
+        for (var k = 0; fonts.length > k; k++) {
+          if (fonts[k].name === "JetBrains Mono") {
+            def = fonts[k];
+            break;
+          }
+        }
+      }
+      var stack = def
+        ? def.family
+        : '"JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace';
+      var href = def
+        ? def.css_url || ""
+        : "https://cdn.jsdmirror.com/npm/@fontsource/jetbrains-mono@5.3.1/400.css";
+      if (href) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.media = "print";
+        link.onload = function () {
+          this.media = "all";
+        };
+        link.setAttribute("data-cosolar-mono-font", "1");
+        document.head.appendChild(link);
+      }
+      if (stack) document.documentElement.style.setProperty("--font-mono", stack, "important");
+    })();
+  </script>
   <!-- 导航栏字体：小米 MiSans（CDN 异步加载，Regular 400；粗体由浏览器合成） -->
   <link
     rel="stylesheet"
@@ -109,13 +226,7 @@
     media="print"
     onload="this.media = 'all'"
   />
-  <link
-    rel="stylesheet"
-    th:if="${theme.config?.style?.mono_css_url != null and !#strings.isEmpty(theme.config.style.mono_css_url)}"
-    th:href="${theme.config.style.mono_css_url}"
-    media="print"
-    onload="this.media = 'all'"
-  />
+
   <!-- 浏览器标签页图标：优先「基础设置 → 浏览器标签图标」，其次 Halo 站点图标 -->
   <th:block
     th:with="tabRaw=${theme.config?.basic?.site_favicon},
@@ -129,7 +240,7 @@
   </th:block>
   <th:block
     th:with="pct = ${theme.config?.post?.content ?: theme.config?.post}"
-    th:if="${theme.config?.style?.primary_color != null or theme.config?.style?.content_width != null or theme.config?.style?.sidebar_width != null or theme.config?.style?.content_gap != null or (theme.config?.post?.content?.toc_width ?: theme.config?.post?.toc_width) != null or (theme.config?.style?.font_family != null and !#strings.isEmpty(theme.config.style.font_family)) or (theme.config?.style?.mono_family != null and !#strings.isEmpty(theme.config.style.mono_family)) or theme.config?.sidebar?.author?.author_bg_overlay_color != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity != null or theme.config?.sidebar?.author?.author_bg_text_color != null or theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity_dark != null or theme.config?.sidebar?.author?.author_bg_text_color_dark != null}"
+    th:if="${theme.config?.style?.primary_color != null or theme.config?.style?.content_width != null or theme.config?.style?.sidebar_width != null or theme.config?.style?.content_gap != null or (theme.config?.post?.content?.toc_width ?: theme.config?.post?.toc_width) != null or theme.config?.sidebar?.author?.author_bg_overlay_color != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity != null or theme.config?.sidebar?.author?.author_bg_text_color != null or theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null or theme.config?.sidebar?.author?.author_bg_overlay_opacity_dark != null or theme.config?.sidebar?.author?.author_bg_text_color_dark != null}"
   >
     <style th:inline="text">
       :root {
@@ -138,8 +249,6 @@
       [(${theme.config?.style?.sidebar_width != null ? '--sidebar-width: ' + theme.config.style.sidebar_width + 'px !important;' : ''})]
       [(${theme.config?.style?.content_gap != null ? '--content-gap: ' + theme.config.style.content_gap + 'px !important;' : ''})]
       [(${pct?.toc_width != null ? '--toc-width: ' + pct.toc_width + 'px !important;' : ''})]
-      [(${theme.config?.style?.font_family != null and !#strings.isEmpty(theme.config.style.font_family) ? '--font-sans: ' + theme.config.style.font_family + ' !important;' : ''})]
-      [(${theme.config?.style?.mono_family != null and !#strings.isEmpty(theme.config.style.mono_family) ? '--font-mono: ' + theme.config.style.mono_family + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_overlay_color != null ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_overlay_opacity != null ? '--author-bg-overlay-opacity: ' + theme.config.sidebar.author?.author_bg_overlay_opacity + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_text_color != null ? '--author-bg-text-color: ' + theme.config.sidebar.author?.author_bg_text_color + ' !important;' : ''})]
@@ -178,6 +287,52 @@
       if (themeColor) {
         themeColor.setAttribute("content", theme === "dark" ? "#0f172a" : "#ffffff");
       }
+      // 访客外观偏好（主题色 / 显示宽度 / 字体 / 字号 / 鼠标样式）首屏提前应用，避免闪烁
+      try {
+        var prefs = JSON.parse(localStorage.getItem("cosolar-prefs") || "{}");
+        var root = document.documentElement;
+        if (prefs.cursor && /^[A-Za-z0-9_]+$/.test(prefs.cursor)) {
+          root.classList.add("cursor-" + prefs.cursor);
+        }
+        if (prefs.cursorMove && /^[a-z_]+$/.test(prefs.cursorMove)) {
+          root.dataset.cursorMove = prefs.cursorMove;
+        }
+        if (prefs.cursorClick && /^[a-z_]+$/.test(prefs.cursorClick)) {
+          root.dataset.cursorClick = prefs.cursorClick;
+        }
+        if (prefs.color) {
+          root.style.setProperty("--color-primary", prefs.color, "important");
+        }
+        if (prefs.width) {
+          root.style.setProperty(
+            "--container-max",
+            prefs.width === "auto" ? "100%" : prefs.width + "px",
+            "important",
+          );
+        }
+        if (prefs.fontSize) {
+          var scales = { xs: 0.875, sm: 0.9375, md: 1, lg: 1.125, xl: 1.25 };
+          if (scales[prefs.fontSize]) {
+            root.style.setProperty("--font-scale", String(scales[prefs.fontSize]), "important");
+          }
+        }
+        if (prefs.fontFamily) {
+          root.style.setProperty("--font-sans", prefs.fontFamily, "important");
+          var oldFontLink = document.querySelector('link[data-cosolar-font="1"]');
+          if (prefs.fontCss) {
+            if (!oldFontLink || oldFontLink.getAttribute("href") !== prefs.fontCss) {
+              if (oldFontLink) oldFontLink.remove();
+              var fontLink = document.createElement("link");
+              fontLink.rel = "stylesheet";
+              fontLink.href = prefs.fontCss;
+              fontLink.setAttribute("data-cosolar-font", "1");
+              document.head.appendChild(fontLink);
+            }
+          } else if (oldFontLink && prefs.font) {
+            oldFontLink.remove();
+          }
+        }
+      } catch (e) {}
     })();
   </script>
 
@@ -214,5 +369,41 @@
           + '--cursor-pointer:url(' + #theme.assets('/cursor/' + cs + '/hand.cur') + '),pointer;'
           + '--cursor-text:url(' + #theme.assets('/cursor/' + cs + '/arrow.cur') + '),auto;'
           + '--cursor-zoom-in:url(' + #theme.assets('/cursor/' + cs + '/arrow.cur') + '),zoom-in;') + '}'}"
+  ></style>
+  <!-- 访客端鼠标样式覆盖：设置面板选择后给 html 添加 cursor-<样式> 类，优先级高于后台默认 -->
+  <style
+    th:each="s : ${ {'OwO','UwU','breeze','mellow','water_01','water_02','horse','debris','overwatch','rainbow_rain','marry','black_cat','music_cat_01','music_cat_02'} }"
+    th:utext="${'html.cursor-' + s + '{' + (s == 'breeze'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/breeze/Arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/breeze/Hand.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/breeze/IBeam.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/breeze/Cross.cur') + '),zoom-in;'
+      : s == 'black_cat'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/black_cat/normal.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/black_cat/ayuda.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/black_cat/texto.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/black_cat/precision.cur') + '),zoom-in;'
+      : s == 'overwatch'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/overwatch/pointer.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/overwatch/link.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/overwatch/text.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/overwatch/cross.cur') + '),zoom-in;'
+      : s == 'rainbow_rain'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/rainbow_rain/normal.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/rainbow_rain/link.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/rainbow_rain/texto.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/rainbow_rain/precision.cur') + '),zoom-in;'
+      : s == 'marry'
+        ? '--cursor-default:url(' + #theme.assets('/cursor/marry/arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/marry/arrow.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/marry/beam.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/marry/move.cur') + '),zoom-in;'
+        : '--cursor-default:url(' + #theme.assets('/cursor/' + s + '/arrow.cur') + '),auto;'
+          + '--cursor-pointer:url(' + #theme.assets('/cursor/' + s + '/hand.cur') + '),pointer;'
+          + '--cursor-text:url(' + #theme.assets('/cursor/' + s + '/arrow.cur') + '),auto;'
+          + '--cursor-zoom-in:url(' + #theme.assets('/cursor/' + s + '/arrow.cur') + '),zoom-in;') + '}'}"
+  ></style>
+  <style
+    th:utext="'html.cursor-none{--cursor-default:initial;--cursor-pointer:initial;--cursor-text:initial;--cursor-zoom-in:initial;}'"
   ></style>
 </th:block>

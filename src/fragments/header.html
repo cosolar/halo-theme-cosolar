@@ -210,6 +210,277 @@
           </svg>
         </button>
 
+        <!-- 主题设置（访客端偏好，保存在浏览器本地） -->
+        <div
+          class="site-settings"
+          id="siteSettings"
+          th:if="${theme.config?.style?.user_settings_enabled != null ? theme.config.style.user_settings_enabled : true}"
+        >
+          <button
+            class="icon-btn settings-toggle"
+            id="settingsToggle"
+            type="button"
+            aria-label="主题设置"
+            aria-haspopup="true"
+            aria-expanded="false"
+            data-tooltip="主题设置"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+          <span class="settings-arrow" aria-hidden="true"></span>
+          <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="主题设置">
+            <div class="settings-panel-header">
+              <span class="settings-panel-title">主题设置</span>
+              <button class="settings-link-btn" id="settingsResetAll" type="button">
+                全部重置
+              </button>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">
+                <span>主题色</span>
+                <button class="settings-link-btn" id="settingsColorReset" type="button">
+                  恢复后台默认
+                </button>
+              </div>
+              <div class="settings-colors" id="settingsColors"></div>
+              <label class="settings-color-custom">
+                <input type="color" id="settingsColorPicker" aria-label="自定义主题色" />
+                <span>自定义颜色</span>
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">
+                <span>显示宽度</span>
+                <span class="settings-value" id="settingsWidthValue">1600px</span>
+              </div>
+              <input
+                class="settings-range"
+                id="settingsWidthRange"
+                type="range"
+                min="960"
+                max="1920"
+                step="20"
+                aria-label="显示宽度"
+              />
+              <label class="settings-switch">
+                <input type="checkbox" id="settingsWidthAuto" />
+                <span class="settings-switch-track"
+                  ><span class="settings-switch-thumb"></span
+                ></span>
+                <span>自适应（100%）</span>
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title"><span>正文字体</span></div>
+              <div class="settings-sizes" id="settingsFontSize" role="group" aria-label="正文字号">
+                <button type="button" class="settings-size-item" data-size="xs">最小</button>
+                <button type="button" class="settings-size-item" data-size="sm">较小</button>
+                <button type="button" class="settings-size-item active" data-size="md">标准</button>
+                <button type="button" class="settings-size-item" data-size="lg">较大</button>
+                <button type="button" class="settings-size-item" data-size="xl">最大</button>
+              </div>
+              <div class="settings-fonts" id="settingsFonts"></div>
+            </div>
+
+            <div class="settings-group" id="settingsMouseGroup">
+              <div class="settings-group-title"><span>鼠标设置</span></div>
+              <div
+                class="settings-tabs"
+                id="settingsMouseTabs"
+                role="tablist"
+                aria-label="鼠标设置"
+              >
+                <button
+                  type="button"
+                  class="settings-tab active"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="settingsMousePaneCursor"
+                  data-tab="cursor"
+                >
+                  指针样式
+                </button>
+                <button
+                  type="button"
+                  class="settings-tab"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="settingsMousePaneMove"
+                  data-tab="move"
+                >
+                  移动特效
+                </button>
+                <button
+                  type="button"
+                  class="settings-tab"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="settingsMousePaneClick"
+                  data-tab="click"
+                >
+                  点击特效
+                </button>
+              </div>
+
+              <div
+                class="settings-tab-pane active"
+                id="settingsMousePaneCursor"
+                role="tabpanel"
+                data-pane="cursor"
+              >
+                <div class="settings-dropdown" id="settingsCursorDropdown">
+                  <button
+                    class="settings-dropdown-toggle"
+                    id="settingsCursorToggle"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span class="settings-dropdown-value" id="settingsCursorValue"
+                      >跟随后台默认</span
+                    >
+                    <svg
+                      class="settings-dropdown-caret"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <ul
+                    class="settings-dropdown-menu"
+                    id="settingsCursorMenu"
+                    role="listbox"
+                    aria-label="指针样式"
+                  ></ul>
+                </div>
+              </div>
+
+              <div
+                class="settings-tab-pane"
+                id="settingsMousePaneMove"
+                role="tabpanel"
+                data-pane="move"
+              >
+                <div class="settings-dropdown" id="settingsCursorMoveDropdown">
+                  <button
+                    class="settings-dropdown-toggle"
+                    id="settingsCursorMoveToggle"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span class="settings-dropdown-value" id="settingsCursorMoveValue"
+                      >跟随后台默认</span
+                    >
+                    <svg
+                      class="settings-dropdown-caret"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <ul
+                    class="settings-dropdown-menu"
+                    id="settingsCursorMoveMenu"
+                    role="listbox"
+                    aria-label="移动特效"
+                  ></ul>
+                </div>
+              </div>
+
+              <div
+                class="settings-tab-pane"
+                id="settingsMousePaneClick"
+                role="tabpanel"
+                data-pane="click"
+              >
+                <div class="settings-dropdown" id="settingsCursorClickDropdown">
+                  <button
+                    class="settings-dropdown-toggle"
+                    id="settingsCursorClickToggle"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span class="settings-dropdown-value" id="settingsCursorClickValue"
+                      >跟随后台默认</span
+                    >
+                    <svg
+                      class="settings-dropdown-caret"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <ul
+                    class="settings-dropdown-menu"
+                    id="settingsCursorClickMenu"
+                    role="listbox"
+                    aria-label="点击特效"
+                  ></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-progress" id="settingsProgress">
+              <div class="settings-ring">
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                  <circle class="settings-ring-track" cx="22" cy="22" r="18"></circle>
+                  <circle
+                    class="settings-ring-bar"
+                    id="settingsRingBar"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                  ></circle>
+                </svg>
+                <span class="settings-ring-text" id="settingsYearPct">0%</span>
+              </div>
+              <div class="settings-progress-info">
+                <div class="settings-progress-main">
+                  <span id="settingsYearText">今年 · 已过 0%</span>
+                  <span class="settings-progress-left" id="settingsYearLeft">还剩 0 天</span>
+                </div>
+                <div class="settings-progress-uptime" id="settingsUptime">本站已运行 0 天</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Login / User Menu -->
         <th:block th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)}">
           <!-- 已登录 -->
@@ -497,4 +768,16 @@
 
   <!-- Mobile Nav Backdrop -->
   <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <script th:inline="javascript">
+    window.COSOLAR_USER_CONF = {
+      defaultFont: /*[[${theme.config?.style?.user_font_default ?: ''}]]*/ "",
+      defaultColor: /*[[${theme.config?.style?.primary_color ?: '#10B981'}]]*/ "#10B981",
+      defaultWidth: /*[[${theme.config?.style?.content_width ?: 1200}]]*/ 1200,
+      fonts: /*[[${theme.config?.style?.user_font_options}]]*/ [],
+      joinDate: /*[[${theme.config?.social?.author_join_date ?: ''}]]*/ "",
+      cursorMove: /*[[${theme.config?.style?.cursor_move ?: 'none'}]]*/ "none",
+      cursorClick: /*[[${theme.config?.style?.cursor_click ?: 'none'}]]*/ "none",
+    };
+  </script>
 </th:block>

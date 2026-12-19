@@ -361,7 +361,7 @@
 }
 
 .article-detail-title {
-  font-size: 28px;
+  font-size: calc(28px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 1.4;
   color: var(--color-text);
@@ -500,7 +500,7 @@
 
 /* Prose Content */
 .prose {
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   line-height: 1.85;
   color: var(--color-text);
 }

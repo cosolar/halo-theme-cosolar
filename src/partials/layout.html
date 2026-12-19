@@ -80,5 +80,31 @@
     </main>
 
     <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+
+    <!-- 回到顶部悬浮按钮 -->
+    <button
+      class="back-to-top"
+      id="backToTop"
+      type="button"
+      aria-label="回到顶部"
+      data-tooltip="回到顶部"
+    >
+      <svg class="back-to-top-ring" viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="back-to-top-ring-progress" cx="23" cy="23" r="20"></circle>
+      </svg>
+      <svg
+        class="back-to-top-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="12" y1="19" x2="12" y2="5"></line>
+        <polyline points="6 12 12 6 18 12"></polyline>
+      </svg>
+    </button>
   </body>
 </html>

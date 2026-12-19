@@ -889,7 +889,7 @@ li.md-leaf > a {
 
 .md-content {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   line-height: 1.8;
   color: var(--md-body);
   word-wrap: break-word;
@@ -906,17 +906,17 @@ li.md-leaf > a {
   scroll-margin-top: 14px;
 }
 .md-content h1 {
-  font-size: 24px;
+  font-size: calc(24px * var(--font-scale, 1));
   font-weight: 700;
 }
 .md-content h2 {
-  font-size: 20px;
+  font-size: calc(20px * var(--font-scale, 1));
   font-weight: 700;
   padding-bottom: 7px;
   border-bottom: 1px solid var(--md-border);
 }
 .md-content h3 {
-  font-size: 16.5px;
+  font-size: calc(16.5px * var(--font-scale, 1));
   font-weight: 600;
 }
 .md-content p {
@@ -965,7 +965,7 @@ li.md-leaf > a {
   width: 100%;
   border-collapse: collapse;
   margin: 1em 0;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
 }
 .md-content th,
 .md-content td {

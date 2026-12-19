@@ -310,7 +310,7 @@ spec:
               label: 音乐小猫（一）
             - value: music_cat_02
               label: 音乐小猫（二）
-          help: 指针色彩已随光标包自带，与明暗主题无关；Safari 等不支持 .cur 的浏览器会自动回退系统指针。升级主题不会回写已保存的配置，需在后台重新保存一次设置才会出现此项
+          help: 指针色彩已随光标包自带，与明暗主题无关；Safari 等不支持 .cur 的浏览器会自动回退系统指针。访客也可在前台主题设置面板中自选其它鼠标样式（仅保存在访客本地，不影响此默认值）。升级主题不会回写已保存的配置，需在后台重新保存一次设置才会出现此项
         - $formkit: select
           name: cursor_move
           label: 鼠标移动特效
@@ -373,26 +373,145 @@ spec:
           max: 48
           step: 2
           help: 内容区与侧边栏之间的间距（像素）
-        - $formkit: text
-          name: font_family
-          label: 正文字体族
-          value: ""
-          help: 自定义正文字体族（CSS font-family 语法），留空使用默认霞鹜文楷。例如 "Noto Sans SC", sans-serif 或 "LXGW WenKai", serif
-        - $formkit: url
-          name: font_css_url
-          label: 字体 CSS 地址
-          value: ""
-          help: 第三方字体 CSS 链接（如 Google Fonts、字节跳动 FontAPI 等），留空则使用默认霞鹜文楷 CDN。例如 https://fonts.googleapis.com/css2?family=Noto+Sans+SC&display=swap
-        - $formkit: text
-          name: mono_family
-          label: 等宽字体族
-          value: ""
-          help: 自定义代码/等宽字体族，留空使用默认 JetBrains Mono。例如 "Source Code Pro", monospace
-        - $formkit: url
-          name: mono_css_url
-          label: 等宽字体 CSS 地址
-          value: ""
-          help: 第三方等宽字体 CSS 链接，留空则不额外加载
+        - $formkit: switch
+          name: user_settings_enabled
+          label: 前台显示主题设置按钮
+          value: true
+          help: 开启后导航栏会显示主题设置按钮，访客可自行调整主题色、显示宽度、字体、字号、鼠标样式与特效；这些偏好仅保存在访客浏览器本地，不会影响后台配置与其它访客
+        - $formkit: array
+          name: user_font_options
+          label: 正文字体配置
+          value:
+            - name: 霞鹜文楷
+              family: '"LXGW WenKai Screen", "LXGW WenKai", serif'
+              css_url: "//npm.elemecdn.com/lxgw-wenkai-screen-webfont/style.css"
+              is_default: true
+            - name: 思源黑体
+              family: '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif'
+              css_url: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap"
+              is_default: false
+            - name: 系统字体
+              family: 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'
+              css_url: ""
+              is_default: false
+            - name: 猫啃网糖圆体
+              family: "'MaoKenTangYuan (beta)', sans-serif"
+              css_url: "https://cn-font.claude-code-best.win/packages/mkwtyt/dist/MaoKenTangYuan/result.css"
+              is_default: false
+            - name: 站酷小薇
+              family: "'xiaowei', sans-serif"
+              css_url: "https://cn-font.claude-code-best.win/packages/zkxw/dist/%E7%AB%99%E9%85%B7%E5%B0%8F%E8%96%87LOGO%E4%BD%93_%E7%8C%AB%E5%95%83%E7%BD%91/result.css"
+              is_default: false
+            - name: 千图笔锋手写体
+              family: "'qiantubifengshouxieti', cursive"
+              css_url: "https://cn-font.claude-code-best.win/packages/qtbfsxt/dist/%E5%8D%83%E5%9B%BE%E7%AC%94%E9%94%8B%E6%89%8B%E5%86%99%E4%BD%93/result.css"
+              is_default: false
+            - name: 寒蝉全圆体
+              family: "'寒蝉全圆体', sans-serif"
+              css_url: "https://cn-font.claude-code-best.win/packages/hcqyt/dist/ChillRoundFRegular/result.css"
+              is_default: false
+            - name: 抖音美好体
+              family: "'Douyin Sans', sans-serif"
+              css_url: "https://cn-font.claude-code-best.win/packages/dymh/dist/DouyinSansBold/result.css"
+              is_default: false
+            - name: 思源宋体
+              family: "'Source Han Serif CN VF', serif"
+              css_url: "https://cn-font.claude-code-best.win/packages/syst/dist/SourceHanSerifCN/result.css"
+              is_default: false
+            - name: MiSans
+              family: "'MiSans', sans-serif"
+              css_url: "https://font.sec.miui.com/font/css?family=MiSans:400,700:Chinese_Simplify,Latin&display=swap"
+              is_default: false
+            - name: 阿里巴巴普惠体
+              family: "'Alibaba PuHuiTi 3.0 55 Regular', sans-serif"
+              css_url: "https://cdn.xrbk.cn/fonts/AlibabaPuHuiTi-3-55-Regular/result.css"
+              is_default: false
+          addLabel: 添加字体
+          min: 0
+          max: 16
+          help: 统一管理全站正文字体与访客可选字体。每项包含字体名称、CSS 字体族（中英文统一按 font-family 顺序配置）、字体 CSS 地址（可选）与「设为网站默认」开关。开启「设为网站默认」的条目作为全站默认正文字体（多项开启时取第一项）；访客可在「主题设置 → 正文字体」中切换，访客手动选择优先级最高
+          children:
+            - $formkit: text
+              name: name
+              label: 字体名称
+              value: ""
+              help: 显示在设置面板与后台列表中的名称，如「思源黑体」
+            - $formkit: text
+              name: family
+              label: 字体族（CSS）
+              value: ""
+              help: CSS font-family 语法，中英文字体按先后顺序写在同一个字体族中，例如 "Inter", "Noto Sans SC", sans-serif
+            - $formkit: url
+              name: css_url
+              label: 字体 CSS 地址（可选）
+              value: ""
+              help: 用于加载网络字体（如分片字体 CSS）；留空则仅使用系统字体或页面已加载的字体
+            - $formkit: switch
+              name: is_default
+              label: 设为网站默认字体
+              value: false
+              help: 开启后作为全站默认正文字体，所有访客默认使用；多项开启时取第一项
+        - $formkit: array
+          name: mono_font_options
+          label: 等宽字体配置（代码）
+          value:
+            - name: JetBrains Mono
+              family: '"JetBrains Mono", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/jetbrains-mono@5.3.1/400.css"
+              is_default: true
+            - name: Fira Code
+              family: '"Fira Code", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/fira-code@5.3.1/400.css"
+              is_default: false
+            - name: Cascadia Code
+              family: '"Cascadia Code", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/cascadia-code@5.3.1/400.css"
+              is_default: false
+            - name: IBM Plex Mono
+              family: '"IBM Plex Mono", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/ibm-plex-mono@5.3.2/400.css"
+              is_default: false
+            - name: Source Code Pro
+              family: '"Source Code Pro", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/source-code-pro@5.3.2/400.css"
+              is_default: false
+            - name: Maple Mono
+              family: '"Maple Mono", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/@fontsource/maple-mono@5.3.1/400.css"
+              is_default: false
+            - name: Sarasa Mono SC
+              family: '"SarasaMonoCL-Regular", "Sarasa Mono SC", Consolas, monospace'
+              css_url: "https://cdn.jsdmirror.com/npm/sarasa-mono-web@0.1.0/index.css"
+              is_default: false
+            - name: Consolas
+              family: 'Consolas, "Courier New", monospace'
+              css_url: ""
+              is_default: false
+          addLabel: 添加等宽字体
+          min: 0
+          max: 12
+          help: 统一管理代码块与行内代码的等宽字体，与正文字体互不影响。每项包含字体名称、CSS 字体族、字体 CSS 地址（可选）与「设为网站默认等宽字体」开关；开启的条目作为全站默认（多项开启取第一项），未开启或列表为空时使用主题默认 JetBrains Mono
+          children:
+            - $formkit: text
+              name: name
+              label: 字体名称
+              value: ""
+              help: 后台列表中显示的名称，如「Fira Code」
+            - $formkit: text
+              name: family
+              label: 字体族（CSS）
+              value: ""
+              help: CSS font-family 语法，例如 "Fira Code", Consolas, monospace
+            - $formkit: url
+              name: css_url
+              label: 字体 CSS 地址（可选）
+              value: ""
+              help: 用于加载网络字体（如 fontsource 或分片字体 CSS）；留空则使用系统已安装字体
+            - $formkit: switch
+              name: is_default
+              label: 设为网站默认等宽字体
+              value: false
+              help: 开启后作为全站默认等宽字体；多项开启时取第一项
         - $formkit: radio
           name: icon_provider
           label: 图标库
@@ -638,7 +757,7 @@ spec:
           name: author_join_date
           label: 建站时间
           value: ""
-          help: 显示在页脚博主卡片的建站时间，例如：2023-01-01
+          help: 显示在页脚博主卡片与主题设置面板的建站时间，例如：2023-01-01；主题设置面板的「本站已运行 N 天」也按此日期计算
         - $formkit: array
           name: author_social_links
           label: 博主社交图标
