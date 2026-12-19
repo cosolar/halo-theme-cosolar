@@ -94,6 +94,7 @@
       fonts: /*[[${theme.config?.style?.user_font_options}]]*/ [],
       defaultFont: /*[[${theme.config?.style?.user_font_default ?: ''}]]*/ "",
     };
+    window.COSOLAR_PRIMARY_COLOR = /*[[${theme.config?.style?.primary_color ?: ''}]]*/ "";
   </script>
   <script>
     (function () {
@@ -249,14 +250,14 @@
       [(${theme.config?.style?.sidebar_width != null ? '--sidebar-width: ' + theme.config.style.sidebar_width + 'px !important;' : ''})]
       [(${theme.config?.style?.content_gap != null ? '--content-gap: ' + theme.config.style.content_gap + 'px !important;' : ''})]
       [(${pct?.toc_width != null ? '--toc-width: ' + pct.toc_width + 'px !important;' : ''})]
-      [(${theme.config?.sidebar?.author?.author_bg_overlay_color != null ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color + ' !important;' : ''})]
+      [(${theme.config?.sidebar?.author?.author_bg_overlay_color != null and !#strings.isEmpty(theme.config.sidebar.author?.author_bg_overlay_color) ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_overlay_opacity != null ? '--author-bg-overlay-opacity: ' + theme.config.sidebar.author?.author_bg_overlay_opacity + ' !important;' : ''})]
-      [(${theme.config?.sidebar?.author?.author_bg_text_color != null ? '--author-bg-text-color: ' + theme.config.sidebar.author?.author_bg_text_color + ' !important;' : ''})]
+      [(${theme.config?.sidebar?.author?.author_bg_text_color != null and !#strings.isEmpty(theme.config.sidebar.author?.author_bg_text_color) ? '--author-bg-text-color: ' + theme.config.sidebar.author?.author_bg_text_color + ' !important;' : ''})]
       }
       [data-theme="dark"] {
-        [(${theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color_dark + ' !important;' : ''})]
+        [(${theme.config?.sidebar?.author?.author_bg_overlay_color_dark != null and !#strings.isEmpty(theme.config.sidebar.author?.author_bg_overlay_color_dark) ? '--author-bg-overlay-color: ' + theme.config.sidebar.author?.author_bg_overlay_color_dark + ' !important;' : ''})]
       [(${theme.config?.sidebar?.author?.author_bg_overlay_opacity_dark != null ? '--author-bg-overlay-opacity: ' + theme.config.sidebar.author?.author_bg_overlay_opacity_dark + ' !important;' : ''})]
-      [(${theme.config?.sidebar?.author?.author_bg_text_color_dark != null ? '--author-bg-text-color: ' + theme.config.sidebar.author?.author_bg_text_color_dark + ' !important;' : ''})]
+      [(${theme.config?.sidebar?.author?.author_bg_text_color_dark != null and !#strings.isEmpty(theme.config.sidebar.author?.author_bg_text_color_dark) ? '--author-bg-text-color: ' + theme.config.sidebar.author?.author_bg_text_color_dark + ' !important;' : ''})]
       }
     </style>
   </th:block>
@@ -302,6 +303,40 @@
         }
         if (prefs.color) {
           root.style.setProperty("--color-primary", prefs.color, "important");
+        }
+        var defaultPrimary = String(window.COSOLAR_PRIMARY_COLOR || "#10b981").trim() || "#10b981";
+        var tintColor =
+          prefs.color && String(prefs.color).trim().toLowerCase() !== defaultPrimary.toLowerCase()
+            ? String(prefs.color).trim()
+            : "";
+        if (tintColor && prefs.themeFilter !== false) {
+          var hueMatch = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(tintColor);
+          if (hueMatch) {
+            var hex = hueMatch[1];
+            if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+            var rr = parseInt(hex.slice(0, 2), 16) / 255;
+            var gg = parseInt(hex.slice(2, 4), 16) / 255;
+            var bb = parseInt(hex.slice(4, 6), 16) / 255;
+            var mx = Math.max(rr, gg, bb);
+            var mn = Math.min(rr, gg, bb);
+            var df = mx - mn;
+            if (df > 0) {
+              var hh;
+              if (mx === rr) hh = ((gg - bb) / df) % 6;
+              else if (mx === gg) hh = (bb - rr) / df + 2;
+              else hh = (rr - gg) / df + 4;
+              hh = (hh * 60 + 360) % 360;
+              var hueRotate = ((hh - 172 + 540) % 360) - 180;
+              root.style.setProperty("--theme-hue-rotate", hueRotate.toFixed(1) + "deg");
+              root.classList.add("cosolar-theme-tint");
+            } else {
+              root.style.setProperty("--theme-tint-filter", "none");
+            }
+          } else {
+            root.style.setProperty("--theme-tint-filter", "none");
+          }
+        } else {
+          root.style.setProperty("--theme-tint-filter", "none");
         }
         if (prefs.width) {
           root.style.setProperty(

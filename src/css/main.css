@@ -19,7 +19,36 @@
   /* Author Widget Overlay & Text */
   --author-bg-overlay-color: #000000;
   --author-bg-overlay-opacity: 0.35;
-  --author-bg-text-color: #ffffff;
+  /* 未单独配置博主栏文字颜色时，按当前主题色与文字色自动混合出协调且可读的颜色 */
+  --author-bg-text-color: color-mix(
+    in srgb,
+    var(--color-primary, #10b981) 65%,
+    var(--color-text, #1e293b)
+  );
+  /* Hero 区文字：按主题色与正文文字色自动混合，随主题色与明暗模式自适应 */
+  --hero-text-strong: color-mix(
+    in srgb,
+    var(--color-primary, #10b981) 62%,
+    var(--color-text, #1e293b)
+  );
+  --hero-text-soft: color-mix(
+    in srgb,
+    var(--color-primary, #10b981) 46%,
+    var(--color-text, #1e293b)
+  );
+
+  /* Hero 无封面时的占位渐变：全部由主题色派生，随主题色变化 */
+  --hero-fallback-1: color-mix(in srgb, var(--color-primary, #10b981) 8%, #fff);
+  --hero-fallback-2: color-mix(in srgb, var(--color-primary, #10b981) 18%, #fff);
+  --hero-fallback-3: color-mix(in srgb, var(--color-primary, #10b981) 36%, #fff);
+  --hero-fallback-4: color-mix(in srgb, var(--color-primary, #10b981) 60%, #fff);
+  --hero-fallback-glow-1: color-mix(in srgb, var(--color-primary, #10b981) 34%, transparent);
+  --hero-fallback-glow-2: color-mix(in srgb, var(--color-primary, #10b981) 26%, transparent);
+  --hero-fallback-glow-3: color-mix(in srgb, var(--color-primary, #10b981) 15%, transparent);
+  --hero-fallback-sheen: color-mix(in srgb, var(--color-primary, #10b981) 14%, transparent);
+  --hero-fallback-aura: color-mix(in srgb, var(--color-primary, #10b981) 22%, transparent);
+  --hero-fallback-dot-1: color-mix(in srgb, var(--color-primary, #10b981) 12%, transparent);
+  --hero-fallback-dot-2: color-mix(in srgb, var(--color-primary, #10b981) 8%, transparent);
 
   /* Neutral Colors */
   --color-bg: #f8fafc;
@@ -70,6 +99,18 @@
   --color-primary-light: color-mix(in srgb, var(--color-primary, #10b981) 72%, #fff);
   --color-primary-bg: color-mix(in srgb, var(--color-primary, #10b981) 12%, transparent);
   --color-primary-border: color-mix(in srgb, var(--color-primary, #10b981) 30%, transparent);
+
+  --hero-fallback-1: color-mix(in srgb, var(--color-primary, #10b981) 18%, #0f172a);
+  --hero-fallback-2: color-mix(in srgb, var(--color-primary, #10b981) 28%, #0f172a);
+  --hero-fallback-3: color-mix(in srgb, var(--color-primary, #10b981) 38%, #0f172a);
+  --hero-fallback-4: #0f172a;
+  --hero-fallback-glow-1: color-mix(in srgb, var(--color-primary, #10b981) 34%, transparent);
+  --hero-fallback-glow-2: color-mix(in srgb, var(--color-primary, #10b981) 26%, transparent);
+  --hero-fallback-glow-3: color-mix(in srgb, var(--color-primary, #10b981) 14%, transparent);
+  --hero-fallback-sheen: color-mix(in srgb, var(--color-primary-light, #6ee7b7) 20%, transparent);
+  --hero-fallback-aura: color-mix(in srgb, var(--color-primary-light, #6ee7b7) 20%, transparent);
+  --hero-fallback-dot-1: color-mix(in srgb, var(--color-primary-light, #6ee7b7) 16%, transparent);
+  --hero-fallback-dot-2: color-mix(in srgb, var(--color-primary-light, #6ee7b7) 9%, transparent);
 
   --color-bg: #0f172a;
   --color-card: #1e293b;
@@ -1220,6 +1261,18 @@ textarea {
     0 0 0 4px var(--swatch);
 }
 
+.settings-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.settings-color-row .settings-switch {
+  margin-top: 0;
+}
+
 .settings-color-custom {
   display: inline-flex;
   align-items: center;
@@ -1249,6 +1302,47 @@ textarea {
 .settings-range:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* 显示宽度：进度条与「自适应」开关并排一行 */
+.settings-width-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.settings-width-row .settings-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-auto-switch {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 4px 6px;
+  gap: 0;
+  border: 1px solid var(--color-border-light);
+  border-radius: 9999px;
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.settings-width-row .settings-auto-switch {
+  margin-top: 0;
+}
+
+.settings-auto-switch:hover {
+  border-color: var(--color-primary-border);
+}
+
+.settings-auto-switch:has(input:checked) {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary-border);
 }
 
 .settings-switch {
@@ -2338,12 +2432,49 @@ body.nav-open {
   box-shadow: none;
 }
 
-/* 深色模式博主背景图：未配置暗色图时 --abg-dark 已回退为明色图 */
-[data-theme="dark"] .widget-author.has-bg {
-  background-image: var(--abg-dark, var(--abg)) !important;
+/* 博主背景图放在伪元素上，只对背景图做滤镜，避免连带头像和文字一起偏色 */
+.widget-author.has-bg-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(
+      color-mix(
+        in srgb,
+        var(--author-bg-overlay-color, #000000) calc(var(--author-bg-overlay-opacity, 0.35) * 100%),
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--author-bg-overlay-color, #000000) calc(var(--author-bg-overlay-opacity, 0.35) * 100%),
+        transparent
+      )
+    ),
+    var(--abg) center / cover no-repeat;
+  filter: var(--theme-tint-filter, hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(1.04));
+  transition: filter 0.35s ease;
 }
 
-.widget-author.has-bg::before {
+/* 深色模式博主背景图：未配置暗色图时 --abg-dark 已回退为明色图 */
+[data-theme="dark"] .widget-author.has-bg-image::before {
+  background:
+    linear-gradient(
+      color-mix(
+        in srgb,
+        var(--author-bg-overlay-color, #000000) calc(var(--author-bg-overlay-opacity, 0.35) * 100%),
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--author-bg-overlay-color, #000000) calc(var(--author-bg-overlay-opacity, 0.35) * 100%),
+        transparent
+      )
+    ),
+    var(--abg-dark, var(--abg)) center / cover no-repeat;
+}
+
+.widget-author.has-bg:not(.has-bg-image)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -3376,10 +3507,16 @@ body.nav-open {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(60% 80% at 92% 8%, rgba(167, 243, 208, 0.6) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(110, 231, 183, 0.5) 0%, transparent 55%),
-    radial-gradient(40% 60% at 50% 40%, rgba(52, 211, 153, 0.25) 0%, transparent 70%),
-    linear-gradient(135deg, #ecfdf5 0%, #d1fae5 38%, #a7f3d0 62%, #6ee7b7 100%);
+    radial-gradient(60% 80% at 92% 8%, var(--hero-fallback-glow-1) 0%, transparent 60%),
+    radial-gradient(70% 90% at 8% 100%, var(--hero-fallback-glow-2) 0%, transparent 55%),
+    radial-gradient(40% 60% at 50% 40%, var(--hero-fallback-glow-3) 0%, transparent 70%),
+    linear-gradient(
+      135deg,
+      var(--hero-fallback-1) 0%,
+      var(--hero-fallback-2) 38%,
+      var(--hero-fallback-3) 62%,
+      var(--hero-fallback-4) 100%
+    );
   background-size:
     200% 200%,
     200% 200%,
@@ -3393,14 +3530,6 @@ body.nav-open {
   animation: topic-bg-flow 18s ease-in-out infinite;
 }
 
-[data-theme="dark"] .page-hero-bg--fallback {
-  background:
-    radial-gradient(60% 80% at 92% 8%, rgba(16, 185, 129, 0.45) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(5, 150, 105, 0.35) 0%, transparent 55%),
-    radial-gradient(40% 60% at 50% 40%, rgba(52, 211, 153, 0.18) 0%, transparent 70%),
-    linear-gradient(135deg, #042f2e 0%, #064e3b 38%, #065f46 62%, #0f172a 100%);
-}
-
 .page-hero-bg--fallback::before,
 .page-hero-bg--fallback::after {
   content: "";
@@ -3411,8 +3540,8 @@ body.nav-open {
 
 .page-hero-bg--fallback::before {
   background-image:
-    radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px),
-    radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+    radial-gradient(var(--hero-fallback-dot-1) 1px, transparent 1px),
+    radial-gradient(var(--hero-fallback-dot-2) 1px, transparent 1px);
   background-size:
     28px 28px,
     56px 56px;
@@ -3425,28 +3554,13 @@ body.nav-open {
   animation: topic-grid-drift 24s linear infinite;
 }
 
-[data-theme="dark"] .page-hero-bg--fallback::before {
-  background-image:
-    radial-gradient(rgba(167, 243, 208, 0.18) 1px, transparent 1px),
-    radial-gradient(rgba(167, 243, 208, 0.1) 1px, transparent 1px);
-  opacity: 0.6;
-}
-
 .page-hero-bg--fallback::after {
   background:
-    linear-gradient(115deg, transparent 38%, rgba(16, 185, 129, 0.15) 48%, transparent 58%),
-    radial-gradient(30% 50% at 18% 12%, rgba(110, 231, 183, 0.2) 0%, transparent 60%),
-    radial-gradient(35% 50% at 88% 92%, rgba(52, 211, 153, 0.18) 0%, transparent 60%);
+    linear-gradient(115deg, transparent 38%, var(--hero-fallback-sheen) 48%, transparent 58%),
+    radial-gradient(30% 50% at 18% 12%, var(--hero-fallback-aura) 0%, transparent 60%),
+    radial-gradient(35% 50% at 88% 92%, var(--hero-fallback-aura) 0%, transparent 60%);
   opacity: 0.9;
   animation: topic-glow-breathe 8s ease-in-out infinite;
-}
-
-[data-theme="dark"] .page-hero-bg--fallback::after {
-  background:
-    linear-gradient(115deg, transparent 38%, rgba(110, 231, 183, 0.22) 48%, transparent 58%),
-    radial-gradient(30% 50% at 18% 12%, rgba(167, 243, 208, 0.25) 0%, transparent 60%),
-    radial-gradient(35% 50% at 88% 92%, rgba(52, 211, 153, 0.2) 0%, transparent 60%);
-  opacity: 0.85;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3475,7 +3589,7 @@ body.nav-open {
   z-index: 2;
   padding: 32px 36px 28px;
   width: 100%;
-  color: #064e3b;
+  color: var(--hero-text-strong);
 }
 
 .page-hero-eyebrow {
@@ -3500,13 +3614,13 @@ body.nav-open {
 .page-hero-inner h1 {
   font-size: 26px;
   font-weight: 800;
-  color: #064e3b;
+  color: var(--hero-text-strong);
   margin-bottom: 6px;
 }
 
 .page-hero-desc {
   font-size: 14px;
-  color: #065f46;
+  color: var(--hero-text-soft);
   opacity: 0.85;
 }
 
@@ -3798,7 +3912,7 @@ body.nav-open {
 .footer-desc {
   font-size: 13px;
   line-height: 1.7;
-  color: var(--footer-social-color-dark, var(--footer-social-color, var(--color-text-secondary)));
+  color: var(--footer-social-color-dark, var(--footer-social-color, var(--color-primary)));
   margin: 0;
   max-width: 280px;
 }
@@ -5553,6 +5667,61 @@ body:has(.docs-hide-footer) .site-footer {
   body .has-mobile-bar {
     padding-bottom: calc(78px + env(safe-area-inset-bottom));
   }
+}
+
+/* ============================================
+   主题插画 / Logo 跟随主题色（色相旋转滤镜）
+   ============================================ */
+.featured-bg.theme-tint,
+[style*="featured-default.png"],
+[style*="default_post_cover.png"],
+img[src*="featured-default.png"],
+img[src*="default_post_cover.png"],
+.header-logo .logo-image,
+.footer-logo-image,
+.featured-bg-post,
+.article-thumb img,
+.article-detail-cover img,
+.about-post-cover:not(.about-post-cover--empty),
+.hero-cover-light,
+.hero-cover-dark,
+.about-hero-slide-media:not(.about-hero-slide-media--empty),
+.about-avatar img,
+.about-project-cover:not(.about-project-cover--empty),
+.cat-cover img,
+.md-cover img,
+.widget-author .author-avatar img {
+  filter: var(--theme-tint-filter, hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(1.04));
+}
+
+.article-thumb img,
+.category-card .cat-cover img,
+.md-kb-card .md-cover img {
+  transition:
+    transform 0.4s ease,
+    filter 0.35s ease;
+}
+
+.featured-bg-post,
+.article-detail-cover img,
+.about-post-cover:not(.about-post-cover--empty),
+.hero-cover-light,
+.hero-cover-dark,
+.about-hero-slide-media:not(.about-hero-slide-media--empty),
+.about-avatar img,
+.about-project-cover:not(.about-project-cover--empty),
+.widget-author .author-avatar img {
+  transition: filter 0.35s ease;
+}
+
+.featured-bg.theme-tint {
+  transition: filter 0.35s ease;
+}
+
+.header-logo .logo-image {
+  transition:
+    transform var(--transition),
+    filter 0.35s ease;
 }
 
 /* ============================================

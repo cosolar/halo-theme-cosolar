@@ -103,22 +103,48 @@
             <!-- Hero Metrics -->
             <div class="feed-hero-stats">
               <div class="feed-hero-stat">
-                <span class="feed-hero-stat-num" th:text="${totalLinks}">0</span>
-                <span class="feed-hero-stat-label">友链</span>
+                <span class="feed-hero-stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                </span>
+                <div class="feed-hero-stat-text">
+                  <span class="feed-hero-stat-num" th:text="${totalLinks}">0</span>
+                  <span class="feed-hero-stat-label">友链</span>
+                </div>
               </div>
               <span class="feed-hero-stat-divider"></span>
               <div class="feed-hero-stat">
-                <span
-                  class="feed-hero-stat-num"
-                  th:text="${feedGroups != null ? #lists.size(feedGroups) : 0}"
-                  >0</span
-                >
-                <span class="feed-hero-stat-label">分组</span>
+                <span class="feed-hero-stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                    />
+                  </svg>
+                </span>
+                <div class="feed-hero-stat-text">
+                  <span
+                    class="feed-hero-stat-num"
+                    th:text="${feedGroups != null ? #lists.size(feedGroups) : 0}"
+                    >0</span
+                  >
+                  <span class="feed-hero-stat-label">分组</span>
+                </div>
               </div>
               <span class="feed-hero-stat-divider"></span>
               <div class="feed-hero-stat">
-                <span class="feed-hero-stat-num" th:text="${rssEnabledCount}">0</span>
-                <span class="feed-hero-stat-label">RSS</span>
+                <span class="feed-hero-stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 11a9 9 0 0 1 9 9" />
+                    <path d="M4 4a16 16 0 0 1 16 16" />
+                    <circle cx="5" cy="19" r="1" />
+                  </svg>
+                </span>
+                <div class="feed-hero-stat-text">
+                  <span class="feed-hero-stat-num" th:text="${rssEnabledCount}">0</span>
+                  <span class="feed-hero-stat-label">RSS</span>
+                </div>
               </div>
             </div>
           </div>

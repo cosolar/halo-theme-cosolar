@@ -45,6 +45,7 @@
             >
               <div
                 class="featured-bg"
+                th:classappend="${usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover) ? '' : ' theme-tint'}"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
                 th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>
@@ -162,6 +163,7 @@
             >
               <div
                 class="featured-bg"
+                th:classappend="${usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover) ? '' : ' theme-tint'}"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
                 th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>
@@ -279,6 +281,7 @@
             >
               <div
                 class="featured-bg"
+                th:classappend="${usePostCover and featured.spec.cover != null and !#strings.isEmpty(featured.spec.cover) ? '' : ' theme-tint'}"
                 th:if="${fCover != null and !#strings.isEmpty(fCover)}"
                 th:style="'--fc:url(' + ${fCover} + ');--fc-dark:url(' + ${fDark} + ')'"
               ></div>

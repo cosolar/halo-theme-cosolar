@@ -23,7 +23,14 @@
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  transition: opacity 0.7s ease;
+  transition:
+    opacity 0.7s ease,
+    filter 0.35s ease;
+}
+
+/* 主题滤镜开启时，整页背景图随主题色做色相旋转 */
+html.cosolar-theme-tint .about-world {
+  filter: hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(1.04);
 }
 
 /* 只压暗最上/最下两条边，保留中间场景的清晰度与色彩 */
@@ -48,9 +55,17 @@
   filter: brightness(0.62) saturate(0.95);
 }
 
+html.cosolar-theme-tint[data-theme="dark"] .about-world {
+  filter: hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(0.95) brightness(0.62);
+}
+
 /* 使用自定义背景图时不再大幅压暗，只做轻微降亮 */
 [data-theme="dark"] .about-page--custom-bg .about-world {
   filter: brightness(0.78) saturate(0.95);
+}
+
+html.cosolar-theme-tint[data-theme="dark"] .about-page--custom-bg .about-world {
+  filter: hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(0.95) brightness(0.78);
 }
 
 [data-theme="dark"] .about-world::after {
@@ -305,7 +320,7 @@
   background: linear-gradient(
     135deg,
     var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 62%, #0ea5e9)
+    color-mix(in srgb, var(--color-primary) 62%, #fff)
   );
   box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-primary) 85%, transparent);
 }
@@ -353,7 +368,7 @@
   background: conic-gradient(
     from 0deg,
     var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 40%, #38bdf8),
+    color-mix(in srgb, var(--color-primary) 45%, #fff),
     var(--color-primary)
   );
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
@@ -593,6 +608,12 @@
   object-position: bottom center;
   filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-primary) 24%, transparent));
   animation: about-intro-float 8s ease-in-out infinite;
+}
+
+html.cosolar-theme-tint .about-intro-art img {
+  filter: hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(1.04)
+    drop-shadow(0 18px 30px color-mix(in srgb, var(--color-primary) 24%, transparent));
+  transition: filter 0.35s ease;
 }
 
 @keyframes about-intro-float {
@@ -1492,6 +1513,12 @@ a.about-info:hover {
   animation: about-tree-float 7s ease-in-out infinite;
 }
 
+html.cosolar-theme-tint .about-me-art img {
+  filter: hue-rotate(var(--theme-hue-rotate, 0deg)) saturate(1.04)
+    drop-shadow(0 16px 26px color-mix(in srgb, var(--color-primary) 20%, transparent));
+  transition: filter 0.35s ease;
+}
+
 @container (max-width: 400px) {
   .about-card--about .about-me {
     grid-template-columns: 1fr;
@@ -1587,7 +1614,7 @@ a.about-info:hover {
   background: linear-gradient(
     90deg,
     var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 55%, #38bdf8)
+    color-mix(in srgb, var(--color-primary) 55%, #fff)
   );
 }
 
@@ -2036,7 +2063,7 @@ a.about-info:hover {
   background: linear-gradient(
     135deg,
     var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 62%, #0ea5e9)
+    color-mix(in srgb, var(--color-primary) 62%, #fff)
   );
   box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--color-primary) 85%, transparent);
 }

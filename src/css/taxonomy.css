@@ -262,10 +262,16 @@
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(60% 80% at 92% 8%, rgba(167, 243, 208, 0.6) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(110, 231, 183, 0.5) 0%, transparent 55%),
-    radial-gradient(40% 60% at 50% 40%, rgba(52, 211, 153, 0.25) 0%, transparent 70%),
-    linear-gradient(135deg, #ecfdf5 0%, #d1fae5 38%, #a7f3d0 62%, #6ee7b7 100%);
+    radial-gradient(60% 80% at 92% 8%, var(--hero-fallback-glow-1) 0%, transparent 60%),
+    radial-gradient(70% 90% at 8% 100%, var(--hero-fallback-glow-2) 0%, transparent 55%),
+    radial-gradient(40% 60% at 50% 40%, var(--hero-fallback-glow-3) 0%, transparent 70%),
+    linear-gradient(
+      135deg,
+      var(--hero-fallback-1) 0%,
+      var(--hero-fallback-2) 38%,
+      var(--hero-fallback-3) 62%,
+      var(--hero-fallback-4) 100%
+    );
   background-size:
     200% 200%,
     200% 200%,
@@ -277,14 +283,6 @@
     50% 50%,
     0% 0%;
   animation: topic-bg-flow 18s ease-in-out infinite;
-}
-
-[data-theme="dark"] .topic-hero-bg--fallback {
-  background:
-    radial-gradient(60% 80% at 92% 8%, rgba(16, 185, 129, 0.45) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(5, 150, 105, 0.35) 0%, transparent 55%),
-    radial-gradient(40% 60% at 50% 40%, rgba(52, 211, 153, 0.18) 0%, transparent 70%),
-    linear-gradient(135deg, #042f2e 0%, #064e3b 38%, #065f46 62%, #0f172a 100%);
 }
 
 /* 纯 CSS 几何装饰层：网格 + 光斑 + 波纹，叠加在 fallback 背景上 */
@@ -299,8 +297,8 @@
 /* 细网格（点阵）— 缓慢漂移 */
 .topic-hero-bg--fallback::before {
   background-image:
-    radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px),
-    radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+    radial-gradient(var(--hero-fallback-dot-1) 1px, transparent 1px),
+    radial-gradient(var(--hero-fallback-dot-2) 1px, transparent 1px);
   background-size:
     28px 28px,
     56px 56px;
@@ -313,29 +311,14 @@
   animation: topic-grid-drift 24s linear infinite;
 }
 
-[data-theme="dark"] .topic-hero-bg--fallback::before {
-  background-image:
-    radial-gradient(rgba(167, 243, 208, 0.18) 1px, transparent 1px),
-    radial-gradient(rgba(167, 243, 208, 0.1) 1px, transparent 1px);
-  opacity: 0.6;
-}
-
 /* 大光斑 + 对角光线 — 呼吸式明暗变化 */
 .topic-hero-bg--fallback::after {
   background:
-    linear-gradient(115deg, transparent 38%, rgba(16, 185, 129, 0.15) 48%, transparent 58%),
-    radial-gradient(30% 50% at 18% 12%, rgba(110, 231, 183, 0.2) 0%, transparent 60%),
-    radial-gradient(35% 50% at 88% 92%, rgba(52, 211, 153, 0.18) 0%, transparent 60%);
+    linear-gradient(115deg, transparent 38%, var(--hero-fallback-sheen) 48%, transparent 58%),
+    radial-gradient(30% 50% at 18% 12%, var(--hero-fallback-aura) 0%, transparent 60%),
+    radial-gradient(35% 50% at 88% 92%, var(--hero-fallback-aura) 0%, transparent 60%);
   opacity: 0.9;
   animation: topic-glow-breathe 8s ease-in-out infinite;
-}
-
-[data-theme="dark"] .topic-hero-bg--fallback::after {
-  background:
-    linear-gradient(115deg, transparent 38%, rgba(110, 231, 183, 0.22) 48%, transparent 58%),
-    radial-gradient(30% 50% at 18% 12%, rgba(167, 243, 208, 0.25) 0%, transparent 60%),
-    radial-gradient(35% 50% at 88% 92%, rgba(52, 211, 153, 0.2) 0%, transparent 60%);
-  opacity: 0.85;
 }
 
 /* 尊重用户减少动效偏好 */
@@ -375,7 +358,7 @@
   z-index: 2;
   padding: 36px 36px 30px;
   width: 100%;
-  color: #064e3b;
+  color: var(--hero-text-strong);
 }
 
 .topic-eyebrow {
@@ -390,7 +373,7 @@
   background: var(--color-primary);
   border-radius: var(--radius-full);
   margin-bottom: 14px;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 .topic-eyebrow svg {
@@ -403,14 +386,14 @@
   font-weight: 800;
   line-height: 1.25;
   margin-bottom: 10px;
-  color: #064e3b;
+  color: var(--hero-text-strong);
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
 }
 
 .topic-desc {
   font-size: 15px;
   line-height: 1.65;
-  color: #1f3a2e;
+  color: var(--hero-text-soft);
   max-width: 640px;
   margin-bottom: 20px;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
@@ -432,13 +415,13 @@
 .topic-stat-num {
   font-size: 20px;
   font-weight: 700;
-  color: #064e3b;
+  color: var(--hero-text-strong);
   font-family: var(--font-mono);
 }
 
 .topic-stat-label {
   font-size: 13px;
-  color: #134e3a;
+  color: var(--hero-text-soft);
 }
 
 .topic-stat-icon {
@@ -450,7 +433,7 @@
 .topic-stat-divider {
   width: 1px;
   height: 16px;
-  background: rgba(6, 78, 59, 0.25);
+  background: color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .topic-back-link {
@@ -458,7 +441,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  color: #064e3b;
+  color: var(--hero-text-strong);
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: all var(--transition);
@@ -492,7 +475,8 @@
 
 [data-theme="dark"] .topic-hero-inner,
 [data-theme="dark"] .topic-title,
-[data-theme="dark"] .topic-stat-num {
+[data-theme="dark"] .topic-stat-num,
+[data-theme="dark"] .topic-back-link {
   color: #f1f5f9;
 }
 

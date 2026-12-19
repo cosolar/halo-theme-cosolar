@@ -46,16 +46,15 @@
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(60% 80% at 92% 8%, rgba(167, 243, 208, 0.5) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(110, 231, 183, 0.4) 0%, transparent 55%),
-    linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 38%, #a7f3d0 62%, #6ee7b7 100%);
-}
-
-[data-theme="dark"] .links-hero-bg--fallback {
-  background:
-    radial-gradient(60% 80% at 92% 8%, rgba(16, 185, 129, 0.35) 0%, transparent 60%),
-    radial-gradient(70% 90% at 8% 100%, rgba(5, 150, 105, 0.25) 0%, transparent 55%),
-    linear-gradient(135deg, #042f2e 0%, #064e3b 38%, #065f46 62%, #0f172a 100%);
+    radial-gradient(60% 80% at 92% 8%, var(--hero-fallback-glow-1) 0%, transparent 60%),
+    radial-gradient(70% 90% at 8% 100%, var(--hero-fallback-glow-2) 0%, transparent 55%),
+    linear-gradient(
+      135deg,
+      var(--hero-fallback-1) 0%,
+      var(--hero-fallback-2) 38%,
+      var(--hero-fallback-3) 62%,
+      var(--hero-fallback-4) 100%
+    );
 }
 
 .links-hero-bg--fallback::before {
@@ -63,8 +62,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(rgba(16, 185, 129, 0.1) 1px, transparent 1px),
-    radial-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+    radial-gradient(var(--hero-fallback-dot-1) 1px, transparent 1px),
+    radial-gradient(var(--hero-fallback-dot-2) 1px, transparent 1px);
   background-size:
     28px 28px,
     56px 56px;
@@ -73,12 +72,6 @@
     14px 14px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
-}
-
-[data-theme="dark"] .links-hero-bg--fallback::before {
-  background-image:
-    radial-gradient(rgba(167, 243, 208, 0.15) 1px, transparent 1px),
-    radial-gradient(rgba(167, 243, 208, 0.08) 1px, transparent 1px);
 }
 
 .links-hero-overlay {
@@ -130,14 +123,14 @@
   font-size: 28px;
   font-weight: 800;
   line-height: 1.3;
-  color: var(--color-text);
+  color: var(--hero-text-strong);
   margin: 0 0 10px;
 }
 
 .links-hero-desc {
   font-size: 14px;
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: var(--hero-text-soft);
   margin: 0 0 22px;
 }
 
@@ -179,18 +172,49 @@
 .links-hero-stat-num {
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--hero-text-strong);
 }
 
 .links-hero-stat-label {
   font-size: 12px;
-  color: var(--color-text-muted);
+  color: var(--hero-text-soft);
 }
 
 .links-hero-stat-divider {
   width: 1px;
   height: 32px;
-  background: var(--color-border);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+/* 深色模式：Hero 文字统一为浅色，图标使用主题色浅化版本 */
+[data-theme="dark"] .links-hero-eyebrow {
+  color: var(--color-primary-light);
+}
+
+[data-theme="dark"] .links-hero h1 {
+  color: #f1f5f9;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .links-hero-desc {
+  color: rgba(241, 245, 249, 0.88);
+}
+
+[data-theme="dark"] .links-hero-stat-icon {
+  color: var(--color-primary-light);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+[data-theme="dark"] .links-hero-stat-num {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .links-hero-stat-label {
+  color: rgba(241, 245, 249, 0.72);
+}
+
+[data-theme="dark"] .links-hero-stat-divider {
+  background: rgba(241, 245, 249, 0.25);
 }
 
 /* ===== Layout: left sidebar + right content ===== */
@@ -319,19 +343,24 @@
 }
 
 .links-category-item.active {
-  color: var(--color-text);
+  color: var(--hero-text-strong);
   background: linear-gradient(90deg, var(--color-primary-bg), transparent 88%);
   box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .links-category-item.active .links-category-icon {
   color: #fff;
-  background: linear-gradient(160deg, #34d399 0%, #10b981 52%, #059669 100%);
-  border-color: rgba(5, 150, 105, 0.55);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-primary) 65%, #fff) 0%,
+    var(--color-primary) 52%,
+    var(--color-primary-hover) 100%
+  );
+  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
   transform: scale(1.08);
   box-shadow:
-    0 0 0 3px rgba(16, 185, 129, 0.14),
-    0 4px 12px rgba(5, 150, 105, 0.28),
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-primary) 28%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
@@ -358,29 +387,30 @@
   background: var(--color-primary-bg);
 }
 
-/* 暗色模式：图标默认玻璃描边 → 选中青绿发光 */
+/* 暗色模式：图标默认玻璃描边 → 选中主题色发光 */
 [data-theme="dark"] .links-category-icon {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 [data-theme="dark"] .links-category-item:hover .links-category-icon {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(16, 185, 129, 0.4);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 [data-theme="dark"] .links-category-item.active .links-category-icon {
   color: #fff;
-  border-color: rgba(5, 150, 105, 0.55);
+  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
   box-shadow:
-    0 0 0 3px rgba(16, 185, 129, 0.2),
-    0 4px 12px rgba(5, 150, 105, 0.3),
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 [data-theme="dark"] .links-category-item.active {
+  color: #f1f5f9;
   background: var(--color-border-light);
   box-shadow: inset 3px 0 0 var(--color-primary);
 }
@@ -437,7 +467,7 @@
 .links-category-select:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 [data-theme="dark"] .links-category-select {
@@ -446,7 +476,7 @@
 }
 
 [data-theme="dark"] .links-category-select:focus {
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 /* 移动端提交友链按钮（位于分类下拉旁） */
@@ -461,7 +491,7 @@
   line-height: 1;
   color: #fff;
   text-decoration: none;
-  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -472,11 +502,15 @@
 
 .links-category-submit:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 [data-theme="dark"] .links-category-submit {
-  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 78%, #000) 0%,
+    var(--color-primary) 100%
+  );
 }
 
 /* ===== Submit link card ===== */
@@ -495,9 +529,15 @@
   gap: 16px;
   padding: 20px;
   color: #fff;
-  background: linear-gradient(135deg, #047857 0%, #059669 30%, #10b981 60%, #34d399 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 80%, #000) 0%,
+    var(--color-primary) 30%,
+    color-mix(in srgb, var(--color-primary) 88%, #fff) 60%,
+    color-mix(in srgb, var(--color-primary) 65%, #fff) 100%
+  );
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 28px -6px rgba(5, 150, 105, 0.55);
+  box-shadow: 0 10px 28px -6px color-mix(in srgb, var(--color-primary) 45%, transparent);
   overflow: hidden;
   transition:
     transform var(--transition),
@@ -517,50 +557,62 @@
 
 .links-submit-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px -8px rgba(16, 185, 129, 0.55);
+  box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--color-primary) 50%, transparent);
 }
 
 [data-theme="dark"] .links-submit-card {
   background:
     linear-gradient(
       135deg,
-      rgba(6, 78, 59, 0.92) 0%,
-      rgba(4, 47, 46, 0.95) 45%,
-      rgba(2, 44, 34, 0.98) 100%
+      color-mix(in srgb, var(--color-primary) 55%, #0f172a) 0%,
+      color-mix(in srgb, var(--color-primary) 32%, #0f172a) 45%,
+      color-mix(in srgb, var(--color-primary) 18%, #0b1220) 100%
     ),
-    radial-gradient(120% 120% at 100% 0%, rgba(16, 185, 129, 0.22), transparent 55%);
+    radial-gradient(
+      120% 120% at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 22%, transparent),
+      transparent 55%
+    );
   box-shadow:
     0 12px 32px -10px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 24px rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+    inset 0 0 24px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 [data-theme="dark"] .links-submit-card::before {
   opacity: 0.6;
   background:
-    radial-gradient(120% 120% at 0% 100%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0) 55%, rgba(110, 231, 183, 0.1) 100%);
+    radial-gradient(
+      120% 120% at 0% 100%,
+      color-mix(in srgb, var(--color-primary) 18%, transparent) 0%,
+      transparent 45%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0) 55%,
+      color-mix(in srgb, var(--color-primary-light) 12%, transparent) 100%
+    );
 }
 
 [data-theme="dark"] .links-submit-btn {
-  color: #6ee7b7;
+  color: color-mix(in srgb, var(--color-primary) 30%, #fff);
   background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(110, 231, 183, 0.45);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, #fff);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="dark"] .links-submit-btn:hover {
-  color: #ecfdf5;
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(110, 231, 183, 0.8);
+  color: color-mix(in srgb, var(--color-primary) 18%, #fff);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, #fff);
   transform: translateY(-1px);
 }
 
 [data-theme="dark"] .links-submit-icon {
   background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(110, 231, 183, 0.45);
-  color: #6ee7b7;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, #fff);
+  color: color-mix(in srgb, var(--color-primary) 30%, #fff);
 }
 
 .links-submit-body {
@@ -620,7 +672,7 @@
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  color: #10b981;
+  color: var(--color-primary);
   background: rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-full);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
@@ -1770,7 +1822,7 @@
 
 .link-application-submit:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.55);
+  box-shadow: 0 12px 28px -6px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 .link-application-submit svg {
@@ -1908,7 +1960,7 @@
   background: var(--color-primary);
   border-color: var(--color-primary);
   transform: rotate(90deg);
-  box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-primary) 50%, transparent);
 }
 
 .link-application-modal-close:hover svg {

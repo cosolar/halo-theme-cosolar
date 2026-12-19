@@ -257,10 +257,19 @@
                 </button>
               </div>
               <div class="settings-colors" id="settingsColors"></div>
-              <label class="settings-color-custom">
-                <input type="color" id="settingsColorPicker" aria-label="自定义主题色" />
-                <span>自定义颜色</span>
-              </label>
+              <div class="settings-color-row">
+                <label class="settings-color-custom">
+                  <input type="color" id="settingsColorPicker" aria-label="自定义主题色" />
+                  <span>自定义颜色</span>
+                </label>
+                <label class="settings-switch" title="主题滤镜（插画跟随主题色）">
+                  <input type="checkbox" id="settingsThemeFilter" checked />
+                  <span class="settings-switch-track">
+                    <span class="settings-switch-thumb"></span>
+                  </span>
+                  <span>主题滤镜</span>
+                </label>
+              </div>
             </div>
 
             <div class="settings-group">
@@ -268,22 +277,27 @@
                 <span>显示宽度</span>
                 <span class="settings-value" id="settingsWidthValue">1600px</span>
               </div>
-              <input
-                class="settings-range"
-                id="settingsWidthRange"
-                type="range"
-                min="960"
-                max="1920"
-                step="20"
-                aria-label="显示宽度"
-              />
-              <label class="settings-switch">
-                <input type="checkbox" id="settingsWidthAuto" />
-                <span class="settings-switch-track"
-                  ><span class="settings-switch-thumb"></span
-                ></span>
-                <span>自适应（100%）</span>
-              </label>
+              <div class="settings-width-row">
+                <input
+                  class="settings-range"
+                  id="settingsWidthRange"
+                  type="range"
+                  min="960"
+                  max="1920"
+                  step="20"
+                  aria-label="显示宽度"
+                />
+                <label
+                  class="settings-switch settings-auto-switch"
+                  title="自适应（100%）"
+                  aria-label="自适应（100%）"
+                >
+                  <input type="checkbox" id="settingsWidthAuto" />
+                  <span class="settings-switch-track"
+                    ><span class="settings-switch-thumb"></span
+                  ></span>
+                </label>
+              </div>
             </div>
 
             <div class="settings-group">

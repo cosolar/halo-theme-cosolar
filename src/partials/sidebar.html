@@ -26,8 +26,8 @@
                postStats=${postFinder.list({page: 1, size: 1})},
                catStats=${categoryFinder.list(1, 1)},
                tagStats=${tagFinder.list(1, 1)}"
-          th:classappend="${hasBg or hasBgCol} ? 'has-bg' : ''"
-          th:style="${hasBg ? '--abg:url(' + bgLight + ');--abg-dark:url(' + bgDark + ');background:var(--abg) center/cover no-repeat;' : (hasBgCol ? 'background:' + authorBgCol + ';' : '')}"
+          th:classappend="${hasBg ? 'has-bg has-bg-image' : (hasBgCol ? 'has-bg' : '')}"
+          th:style="${hasBg ? '--abg:url(' + bgLight + ');--abg-dark:url(' + bgDark + ');' : (hasBgCol ? 'background:' + authorBgCol + ';' : '')}"
         >
           <div class="author-profile">
             <div class="author-avatar">

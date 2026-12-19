@@ -62,6 +62,7 @@ import "../css/main.css";
       cursor?: string;
       cursorMove?: string;
       cursorClick?: string;
+      themeFilter?: boolean;
     }
     const FONT_SCALES: Record<string, number> = {
       xs: 0.875,
@@ -113,7 +114,9 @@ import "../css/main.css";
     const STORAGE_KEY = "cosolar-prefs";
     const PRESET_COLORS = [
       "#10B981",
+      "#84CC16",
       "#0EA5E9",
+      "#3B82F6",
       "#6366F1",
       "#8B5CF6",
       "#EC4899",
@@ -248,9 +251,52 @@ import "../css/main.css";
       }
     }
 
+    const ILLUSTRATION_BASE_HUE = 172;
+
+    function colorHue(color: string): number | null {
+      const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((color || "").trim());
+      if (!match) return null;
+      let hex = match[1];
+      if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      const r = parseInt(hex.slice(0, 2), 16) / 255;
+      const g = parseInt(hex.slice(2, 4), 16) / 255;
+      const b = parseInt(hex.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const delta = max - min;
+      if (delta === 0) return null;
+      let h: number;
+      if (max === r) h = ((g - b) / delta) % 6;
+      else if (max === g) h = (b - r) / delta + 2;
+      else h = (r - g) / delta + 4;
+      return (h * 60 + 360) % 360;
+    }
+
+    let themeFilterOn = true;
+
+    function updateThemeTint(color: string | undefined): void {
+      const customColor = color && normalizeHex(color) !== defaultColor ? normalizeHex(color) : "";
+      if (!themeFilterOn || !customColor) {
+        html.style.setProperty("--theme-tint-filter", "none");
+        html.classList.remove("cosolar-theme-tint");
+        return;
+      }
+      const hue = colorHue(customColor);
+      if (hue === null) {
+        html.style.setProperty("--theme-tint-filter", "none");
+        html.classList.remove("cosolar-theme-tint");
+        return;
+      }
+      html.style.removeProperty("--theme-tint-filter");
+      html.classList.add("cosolar-theme-tint");
+      const rotate = ((hue - ILLUSTRATION_BASE_HUE + 540) % 360) - 180;
+      html.style.setProperty("--theme-hue-rotate", rotate.toFixed(1) + "deg");
+    }
+
     function applyColor(color: string): void {
       if (color) html.style.setProperty("--color-primary", color, "important");
       else html.style.removeProperty("--color-primary");
+      updateThemeTint(color);
     }
 
     function applyWidth(width: number | "auto" | undefined): void {
@@ -316,6 +362,11 @@ import "../css/main.css";
       if (cursor) html.classList.add("cursor-" + cursor);
     }
 
+    function applyThemeFilter(enabled: boolean, color: string | undefined): void {
+      themeFilterOn = enabled;
+      updateThemeTint(color);
+    }
+
     let prefs = readPrefs();
     if (prefs.font && !findFont(prefs.font)) delete prefs.font;
     if (prefs.fontSize && !FONT_SCALES[prefs.fontSize]) delete prefs.fontSize;
@@ -343,6 +394,7 @@ import "../css/main.css";
     ) {
       delete prefs.cursorClick;
     }
+    themeFilterOn = prefs.themeFilter !== false;
     applyColor(prefs.color || "");
     applyWidth(prefs.width);
     applyFont(prefs);
@@ -358,6 +410,8 @@ import "../css/main.css";
     const pickerEl = document.getElementById("settingsColorPicker") as HTMLInputElement | null;
     const rangeEl = document.getElementById("settingsWidthRange") as HTMLInputElement | null;
     const autoEl = document.getElementById("settingsWidthAuto") as HTMLInputElement | null;
+    const themeFilterEl = document.getElementById("settingsThemeFilter") as HTMLInputElement | null;
+    if (themeFilterEl) themeFilterEl.checked = prefs.themeFilter !== false;
     const widthValueEl = document.getElementById("settingsWidthValue");
     const fontsEl = document.getElementById("settingsFonts");
     const sizeEl = document.getElementById("settingsFontSize");
@@ -540,8 +594,13 @@ import "../css/main.css";
           );
           btn.title = color === defaultColor ? "后台默认" : color;
           btn.addEventListener("click", function () {
-            prefs.color = color;
-            applyColor(color);
+            if (normalizeHex(color) === defaultColor) {
+              delete prefs.color;
+              applyColor("");
+            } else {
+              prefs.color = color;
+              applyColor(color);
+            }
             savePrefs(prefs);
             renderColors();
           });
@@ -756,6 +815,13 @@ import "../css/main.css";
       renderWidth();
     });
 
+    themeFilterEl?.addEventListener("change", function () {
+      if (themeFilterEl.checked) delete prefs.themeFilter;
+      else prefs.themeFilter = false;
+      applyThemeFilter(themeFilterEl.checked, prefs.color || "");
+      savePrefs(prefs);
+    });
+
     document.getElementById("settingsResetAll")?.addEventListener("click", function () {
       prefs = {};
       applyColor("");
@@ -763,6 +829,8 @@ import "../css/main.css";
       applyFont(prefs);
       applyFontSize(undefined);
       applyCursor(undefined);
+      applyThemeFilter(true, "");
+      if (themeFilterEl) themeFilterEl.checked = true;
       savePrefs(prefs);
       renderColors();
       renderWidth();
@@ -1321,9 +1389,12 @@ import "../css/main.css";
         case "bubble":
           effect = fx.bubbleCursor();
           break;
-        case "dot":
-          effect = fx.followingDotCursor({ color: "#10b981" });
+        case "dot": {
+          const primary =
+            getComputedStyle(html).getPropertyValue("--color-primary").trim() || "#10b981";
+          effect = fx.followingDotCursor({ color: primary });
           break;
+        }
         case "trail":
           effect = fx.trailingCursor({ particles: 18, rate: 0.3 });
           break;

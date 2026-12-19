@@ -61,6 +61,29 @@
 
 .feed-hero-stat {
   display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.feed-hero-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+}
+
+.feed-hero-stat-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.feed-hero-stat-text {
+  display: flex;
   flex-direction: column;
   gap: 2px;
 }
@@ -75,14 +98,27 @@
 
 .feed-hero-stat-label {
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--hero-text-soft);
   letter-spacing: 0.5px;
 }
 
 .feed-hero-stat-divider {
   width: 1px;
   height: 32px;
-  background: var(--color-border);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+[data-theme="dark"] .feed-hero-stat-icon {
+  color: var(--color-primary-light);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+[data-theme="dark"] .feed-hero-stat-label {
+  color: rgba(241, 245, 249, 0.72);
+}
+
+[data-theme="dark"] .feed-hero-stat-divider {
+  background: rgba(241, 245, 249, 0.25);
 }
 
 /* Three-Column Feed Layout */

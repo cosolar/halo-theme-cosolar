@@ -28,7 +28,7 @@
   --md-card: #ffffff;
   --md-card-hover: #ffffff;
   --md-card-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --md-card-shadow-hover: 0 12px 28px rgba(5, 120, 80, 0.16);
+  --md-card-shadow-hover: 0 12px 28px color-mix(in srgb, var(--color-primary) 16%, transparent);
   --md-border: #e5e9ef;
   --md-border-strong: #d3dce6;
   --md-title: #1f2937;
@@ -636,10 +636,10 @@ a.sb-item:hover,
 @keyframes sbPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 45%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
+    box-shadow: 0 0 0 4px transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -899,7 +899,7 @@ a.sb-item:hover,
   font-size: 11px;
   font-weight: 700;
   color: #fff;
-  background: rgba(16, 185, 129, 0.8);
+  background: color-mix(in srgb, var(--color-primary) 82%, transparent);
   border: 1px solid rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(5px);
   padding: 2px 9px;
@@ -1099,7 +1099,7 @@ a.sb-item:hover,
   transform: translateY(-2px);
   border-color: var(--md-border-strong);
   background: var(--md-card-hover);
-  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.09);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--md-primary) 9%, transparent);
 }
 .md-grid.is-list .md-kb-card:hover .md-cover .img-inner > img {
   transform: scale(1.07);
